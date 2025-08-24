@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { FileText, Mail, Github, Linkedin } from 'lucide-react';
 import heroBackground from '@/assets/hero-bg.jpg';
+import Galaxy from './Galaxy';
 
 const Hero = () => {
   const [text, setText] = useState('');
@@ -30,9 +31,24 @@ const Hero = () => {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Animated Background */}
+      {/* Galaxy Background Animation */}
+      <div className="absolute inset-0">
+        <Galaxy 
+          mouseRepulsion={true}
+          mouseInteraction={true}
+          density={1.2}
+          glowIntensity={0.4}
+          saturation={0.6}
+          hueShift={260}
+          transparent={true}
+          rotationSpeed={0.05}
+          twinkleIntensity={0.4}
+        />
+      </div>
+      
+      {/* Static Background Overlay */}
       <div 
-        className="absolute inset-0 bg-cover bg-center opacity-30"
+        className="absolute inset-0 bg-cover bg-center opacity-10"
         style={{ backgroundImage: `url(${heroBackground})` }}
       />
       
