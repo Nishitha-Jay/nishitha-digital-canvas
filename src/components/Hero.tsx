@@ -31,8 +31,8 @@ const Hero = () => {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Galaxy Background Animation */}
-      <div className="absolute inset-0">
+      {/* Galaxy Background Animation - Fixed positioning and pointer events */}
+      <div className="fixed inset-0 z-0 pointer-events-auto">
         <Galaxy 
           mouseRepulsion={true}
           mouseInteraction={true}
@@ -48,7 +48,7 @@ const Hero = () => {
       
       {/* Static Background Overlay */}
       <div 
-        className="absolute inset-0 bg-cover bg-center opacity-10"
+        className="absolute inset-0 bg-cover bg-center opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${heroBackground})` }}
       />
       
@@ -60,7 +60,7 @@ const Hero = () => {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
+      <div className="relative z-20 text-center px-4 max-w-4xl mx-auto pointer-events-auto">
         {/* Glass Card Container */}
         <div className="glass-card p-8 md:p-12 max-w-3xl mx-auto animate-fade-up">
           {/* Animated Name */}
