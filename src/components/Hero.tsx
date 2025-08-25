@@ -31,8 +31,8 @@ const Hero = () => {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Galaxy Background Animation - Fixed positioning and pointer events */}
-      <div className="fixed inset-0 z-0 pointer-events-auto">
+      {/* Galaxy Background Animation - Contained to hero section */}
+      <div className="absolute inset-0 z-0 pointer-events-auto">
         <Galaxy 
           mouseRepulsion={true}
           mouseInteraction={true}
