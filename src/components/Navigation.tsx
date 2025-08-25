@@ -1,5 +1,6 @@
 import { Home, User, Code, Mail } from 'lucide-react';
 import { NavBar } from "@/components/ui/tubelight-navbar";
+import ThemeToggle from './ThemeToggle';
 
 const Navigation = () => {
   const navItems = [
@@ -18,7 +19,14 @@ const Navigation = () => {
     }
   };
 
-  return <NavBar items={navItems} onItemClick={scrollToSection} />;
+  return (
+    <>
+      <NavBar items={navItems} onItemClick={scrollToSection} />
+      <div className="fixed top-6 right-6 z-50">
+        <ThemeToggle />
+      </div>
+    </>
+  );
 };
 
 export default Navigation;
