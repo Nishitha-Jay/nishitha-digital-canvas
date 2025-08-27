@@ -1,36 +1,21 @@
 import { useState } from 'react';
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import OrbitingSkills from "@/components/ui/orbiting-skills";
 import { 
-  Code2, 
-  Palette, 
-  Database, 
   Users, 
   Lightbulb, 
   Target,
   Github,
   Figma,
-  Zap
+  Zap,
+  Database
 } from 'lucide-react';
 
 const Skills = () => {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
   const skillCategories = [
-    {
-      title: "Languages & Frameworks",
-      icon: Code2,
-      skills: ["Java", "HTML", "CSS", "JavaScript", "React", "TypeScript", "Tailwind CSS"],
-      color: "from-primary to-primary-glow",
-      level: 85
-    },
-    {
-      title: "Tools & Platforms",
-      icon: Palette,
-      skills: ["GitHub", "WordPress", "Figma", "VS Code", "Git", "Photoshop"],
-      color: "from-secondary to-secondary-glow",
-      level: 90
-    },
     {
       title: "Professional Strengths",
       icon: Users,
@@ -68,8 +53,15 @@ const Skills = () => {
           </p>
         </div>
 
-        {/* Main Skill Categories */}
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
+        {/* Orbiting Skills Section */}
+        <div className="mb-16 flex justify-center">
+          <div className="w-full max-w-4xl">
+            <OrbitingSkills />
+          </div>
+        </div>
+
+        {/* Professional Strengths */}
+        <div className="grid md:grid-cols-1 gap-8 mb-16 max-w-md mx-auto">
           {skillCategories.map((category, index) => {
             const IconComponent = category.icon;
             return (
@@ -111,7 +103,7 @@ const Skills = () => {
                   </div>
 
                   {/* Skills List */}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 justify-center">
                     {category.skills.map((skill, skillIndex) => (
                       <Badge 
                         key={skillIndex} 
