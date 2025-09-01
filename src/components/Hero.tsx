@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
+import { ShinyButton } from "@/components/ui/shiny-button";
 import { FileText, Mail, Github, Linkedin } from 'lucide-react';
 import heroBackground from '@/assets/hero-bg.jpg';
 import Galaxy from './Galaxy';
@@ -71,24 +72,21 @@ const Hero = () => {
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
-          <Button 
-            size="lg" 
-            className="btn-gradient text-lg px-8 py-4 min-w-[200px] hover:scale-105 transition-all duration-300 active:scale-95"
+          <ShinyButton 
+            className="primary-variant min-w-[200px]"
             onClick={() => window.open('#', '_blank')}
           >
             <FileText className="mr-2 h-5 w-5" />
             View My Resume
-          </Button>
+          </ShinyButton>
           
-          <Button 
-            variant="outline" 
-            size="lg" 
-            className="btn-glass text-lg px-8 py-4 min-w-[200px] hover:scale-105 transition-all duration-300 active:scale-95"
+          <ShinyButton 
+            className="secondary-variant min-w-[200px]"
             onClick={() => scrollToSection('contact')}
           >
             <Mail className="mr-2 h-5 w-5" />
             Contact Me
-          </Button>
+          </ShinyButton>
         </div>
 
         {/* Social Links */}

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { ShinyButton } from "@/components/ui/shiny-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Mail, MessageCircle, Calendar, ArrowRight, Sparkles } from 'lucide-react';
 
@@ -61,15 +62,14 @@ const Contact = () => {
                 I'll get back to you within 24 hours.
               </p>
               
-              <Button 
-                size="lg" 
-                className="btn-gradient group-hover:shadow-[var(--shadow-glow)] transition-shadow duration-300"
+              <ShinyButton 
+                className="primary-variant"
                 onClick={handleContactClick}
               >
                 <Mail className="mr-2 h-5 w-5" />
                 Contact Me
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-              </Button>
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </ShinyButton>
             </CardContent>
           </Card>
 
@@ -90,16 +90,14 @@ const Contact = () => {
                 and how we can work together effectively.
               </p>
               
-              <Button 
-                size="lg" 
-                variant="outline"
-                className="btn-glass group-hover:bg-secondary/10 transition-colors duration-300"
+              <ShinyButton 
+                className="secondary-variant"
                 onClick={handleScheduleClick}
               >
                 <Calendar className="mr-2 h-5 w-5" />
                 Book a Meeting
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-              </Button>
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </ShinyButton>
             </CardContent>
           </Card>
         </div>
