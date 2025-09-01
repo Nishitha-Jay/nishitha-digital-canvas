@@ -1,5 +1,6 @@
 import { Renderer, Program, Mesh, Color, Triangle } from "ogl";
 import { useEffect, useRef } from "react";
+import { useTheme } from "next-themes";
 
 const vertexShader = `
 attribute vec2 uv;
@@ -34,6 +35,7 @@ uniform float uRepulsionStrength;
 uniform float uMouseActiveFactor;
 uniform float uAutoCenterRepulsion;
 uniform bool uTransparent;
+uniform bool uIsDarkMode;
 
 varying vec2 vUv;
 
@@ -95,16 +97,8 @@ vec3 StarLayer(vec2 uv) {
       float glossLocal = tri(uStarSpeed / (PERIOD * seed + 1.0));
       float flareSize = smoothstep(0.9, 1.0, size) * glossLocal;
 
-      float red = smoothstep(STAR_COLOR_CUTOFF, 1.0, Hash21(si + 1.0)) + STAR_COLOR_CUTOFF;
-      float blu = smoothstep(STAR_COLOR_CUTOFF, 1.0, Hash21(si + 3.0)) + STAR_COLOR_CUTOFF;
-      float grn = min(red, blu) * seed;
-      vec3 base = vec3(red, grn, blu);
-      
-      float hue = atan(base.g - base.r, base.b - base.r) / (2.0 * 3.14159) + 0.5;
-      hue = fract(hue + uHueShift / 360.0);
-      float sat = length(base - vec3(dot(base, vec3(0.299, 0.587, 0.114)))) * uSaturation;
-      float val = max(max(base.r, base.g), base.b);
-      base = hsv2rgb(vec3(hue, sat, val));
+      // Simple black/white based on theme
+      vec3 base = uIsDarkMode ? vec3(1.0) : vec3(0.0); // White stars for dark mode, black for light mode
 
       vec2 pad = vec2(tris(seed * 34.0 + uTime * uSpeed / 10.0), tris(seed * 38.0 + uTime * uSpeed / 30.0)) - 0.5;
 
@@ -186,6 +180,7 @@ interface GalaxyProps {
   rotationSpeed?: number;
   autoCenterRepulsion?: number;
   transparent?: boolean;
+  isDarkMode?: boolean;
 }
 
 export default function Galaxy({
@@ -207,6 +202,8 @@ export default function Galaxy({
   transparent = true,
   ...rest
 }: GalaxyProps) {
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark';
   const ctnDom = useRef<HTMLDivElement>(null);
   const targetMousePos = useRef({ x: 0.5, y: 0.5 });
   const smoothMousePos = useRef({ x: 0.5, y: 0.5 });
@@ -227,7 +224,12 @@ export default function Galaxy({
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.clearColor(0, 0, 0, 0);
     } else {
-      gl.clearColor(0, 0, 0, 1);
+      // Set background based on theme: black for dark mode, white for light mode
+      if (isDarkMode) {
+        gl.clearColor(0, 0, 0, 1); // Black background for dark mode
+      } else {
+        gl.clearColor(1, 1, 1, 1); // White background for light mode
+      }
     }
 
     let program: Program;
@@ -280,8 +282,12 @@ export default function Galaxy({
         uMouseActiveFactor: { value: 0.0 },
         uAutoCenterRepulsion: { value: autoCenterRepulsion },
         uTransparent: { value: transparent },
+        uIsDarkMode: { value: isDarkMode },
       },
     });
+
+    // Update isDarkMode uniform when theme changes
+    program.uniforms.uIsDarkMode.value = isDarkMode;
 
     const mesh = new Mesh(gl, { geometry, program });
     let animateId: number;
@@ -357,6 +363,7 @@ export default function Galaxy({
     repulsionStrength,
     autoCenterRepulsion,
     transparent,
+    isDarkMode,
   ]);
 
   return <div ref={ctnDom} className="w-full h-full relative" {...rest} />;

@@ -3,26 +3,9 @@ import { Button } from "@/components/ui/button";
 import { FileText, Mail, Github, Linkedin } from 'lucide-react';
 import heroBackground from '@/assets/hero-bg.jpg';
 import Galaxy from './Galaxy';
+import DecryptedText from '@/components/ui/decrypted-text';
 
 const Hero = () => {
-  const [text, setText] = useState('');
-  const [showCursor, setShowCursor] = useState(true);
-  const fullText = "Nishitha Jayawardana";
-
-  useEffect(() => {
-    let index = 0;
-    const interval = setInterval(() => {
-      if (index < fullText.length) {
-        setText(fullText.slice(0, index + 1));
-        index++;
-      } else {
-        clearInterval(interval);
-        setTimeout(() => setShowCursor(false), 1000);
-      }
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -61,70 +44,74 @@ const Hero = () => {
 
       {/* Main Content */}
       <div className="relative z-20 text-center px-4 max-w-4xl mx-auto pointer-events-auto">
-        {/* Glass Card Container */}
-        <div className="glass-card p-8 md:p-12 max-w-3xl mx-auto animate-fade-up">
-          {/* Animated Name */}
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 tracking-tight">
-            <span className="gradient-text">
-              {text}
-              {showCursor && <span className="animate-pulse">|</span>}
-            </span>
-          </h1>
+        {/* Animated Name */}
+        <h1 className="text-6xl md:text-8xl lg:text-9xl font-black mb-6 tracking-tight font-sans">
+          <DecryptedText
+            text="Nishitha Jayawardana"
+            animateOn="view"
+            speed={60}
+            maxIterations={15}
+            sequential={true}
+            revealDirection="start"
+            className="text-foreground"
+            encryptedClassName="text-foreground/30"
+            parentClassName="block"
+          />
+        </h1>
 
-          {/* Title */}
-          <h2 className="text-xl md:text-2xl lg:text-3xl text-muted-foreground mb-6 font-light">
-            IT Undergraduate & Digital Innovator
-          </h2>
+        {/* Title */}
+        <h2 className="text-xl md:text-2xl lg:text-3xl text-muted-foreground mb-6 font-light">
+          IT Undergraduate & Digital Innovator
+        </h2>
 
-          {/* Mission Statement */}
-          <p className="text-lg md:text-xl text-foreground/80 mb-8 leading-relaxed text-balance">
-            I help businesses embrace digital transformation through technology and modern web practices.
-          </p>
+        {/* Mission Statement */}
+        <p className="text-lg md:text-xl text-foreground/80 mb-8 leading-relaxed text-balance max-w-2xl mx-auto">
+          I help businesses embrace digital transformation through technology and modern web practices.
+        </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
-            <Button 
-              size="lg" 
-              className="btn-gradient text-lg px-8 py-4 min-w-[200px]"
-              onClick={() => window.open('#', '_blank')}
-            >
-              <FileText className="mr-2 h-5 w-5" />
-              View My Resume
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              size="lg" 
-              className="btn-glass text-lg px-8 py-4 min-w-[200px]"
-              onClick={() => scrollToSection('contact')}
-            >
-              <Mail className="mr-2 h-5 w-5" />
-              Contact Me
-            </Button>
-          </div>
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
+          <Button 
+            size="lg" 
+            className="btn-gradient text-lg px-8 py-4 min-w-[200px] hover:scale-105 transition-all duration-300 active:scale-95"
+            onClick={() => window.open('#', '_blank')}
+          >
+            <FileText className="mr-2 h-5 w-5" />
+            View My Resume
+          </Button>
+          
+          <Button 
+            variant="outline" 
+            size="lg" 
+            className="btn-glass text-lg px-8 py-4 min-w-[200px] hover:scale-105 transition-all duration-300 active:scale-95"
+            onClick={() => scrollToSection('contact')}
+          >
+            <Mail className="mr-2 h-5 w-5" />
+            Contact Me
+          </Button>
+        </div>
 
-          {/* Social Links */}
-          <div className="flex justify-center gap-6">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-12 h-12 rounded-full hover:bg-primary/10 hover:scale-110 transition-all duration-300"
-              onClick={() => window.open('https://github.com', '_blank')}
-            >
-              <Github className="h-6 w-6" />
-              <span className="sr-only">GitHub</span>
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-12 h-12 rounded-full hover:bg-primary/10 hover:scale-110 transition-all duration-300"
-              onClick={() => window.open('https://linkedin.com', '_blank')}
-            >
-              <Linkedin className="h-6 w-6" />
-              <span className="sr-only">LinkedIn</span>
-            </Button>
-          </div>
+        {/* Social Links */}
+        <div className="flex justify-center gap-6">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-12 h-12 rounded-full hover:bg-primary/20 hover:scale-125 transition-all duration-300 active:scale-95"
+            onClick={() => window.open('https://github.com', '_blank')}
+          >
+            <Github className="h-6 w-6" />
+            <span className="sr-only">GitHub</span>
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-12 h-12 rounded-full hover:bg-primary/20 hover:scale-125 transition-all duration-300 active:scale-95"
+            onClick={() => window.open('https://linkedin.com', '_blank')}
+          >
+            <Linkedin className="h-6 w-6" />
+            <span className="sr-only">LinkedIn</span>
+          </Button>
         </div>
 
         {/* Scroll Indicator */}
