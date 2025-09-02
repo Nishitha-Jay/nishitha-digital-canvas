@@ -32,19 +32,19 @@ const Hero = () => {
       
       {/* Static Background Overlay */}
       <div 
-        className="absolute inset-0 bg-cover bg-center opacity-10 pointer-events-none"
+        className="absolute inset-0 bg-cover bg-center opacity-10 pointer-events-none z-0"
         style={{ backgroundImage: `url(${heroBackground})` }}
       />
       
       {/* Floating Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
         <div className="absolute top-20 left-20 w-32 h-32 bg-primary/10 rounded-full blur-xl float animate-pulse" />
         <div className="absolute top-40 right-32 w-24 h-24 bg-secondary/10 rounded-full blur-lg float-delayed animate-pulse" />
         <div className="absolute bottom-32 left-1/4 w-16 h-16 bg-accent/10 rounded-full blur-md float animate-pulse" />
       </div>
 
       {/* Main Content */}
-      <div className="relative z-20 text-center px-4 max-w-4xl mx-auto pointer-events-auto">
+      <div className="relative z-[60] text-center px-4 max-w-4xl mx-auto pointer-events-auto">
         {/* Animated Name */}
         <h1 className="text-6xl md:text-8xl lg:text-9xl font-black mb-6 tracking-tight font-sans">
           <DecryptedText

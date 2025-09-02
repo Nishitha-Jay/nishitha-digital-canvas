@@ -12,7 +12,7 @@ const Projects = () => {
         <div className="absolute bottom-1/4 left-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
       </div>
 
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="max-w-6xl mx-auto relative z-[60]">
         {/* Section Header */}
         <div className="text-center mb-16 animate-fade-up">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
@@ -43,7 +43,7 @@ const Projects = () => {
               </div>
             </div>
 
-            <CardContent className="relative z-10 p-0">
+            <CardContent className="relative z-[70] p-0 pointer-events-auto">
               {/* Icon */}
               <div className="mb-6">
                 <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
