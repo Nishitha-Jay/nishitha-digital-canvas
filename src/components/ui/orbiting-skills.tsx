@@ -437,8 +437,8 @@ const OrbitingSkill = memo(({ config, angle }: OrbitingSkillProps) => {
         className={`
           relative w-full h-full p-2 bg-card/90 backdrop-blur-sm border border-border/50
           rounded-full flex items-center justify-center
-          transition-all duration-300 cursor-pointer
-          ${isHovered ? 'scale-125 shadow-2xl border-primary/50' : 'shadow-lg hover:shadow-xl'}
+          transition-all duration-300 cursor-pointer transform
+          ${isHovered ? 'scale-125 shadow-2xl border-primary/50 rotate-[5deg]' : 'shadow-lg hover:shadow-xl hover:scale-110 hover:rotate-[2deg] hover:border-primary/30'}
         `}
         style={{
           boxShadow: isHovered

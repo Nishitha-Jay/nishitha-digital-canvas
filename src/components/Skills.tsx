@@ -127,7 +127,7 @@ const Skills = () => {
             return (
               <Card
                 key={index}
-                className="glass-card p-4 text-center hover:scale-105 transition-all duration-300 group cursor-pointer"
+                className="glass-card p-4 text-center hover:scale-110 hover:rotate-1 transition-all duration-300 group cursor-pointer hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/30"
               >
                 <CardContent className="p-0">
                   <div className="mb-3">

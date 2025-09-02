@@ -46,7 +46,7 @@ const Contact = () => {
         {/* Contact Options */}
         <div className="grid md:grid-cols-2 gap-8 mb-12">
           {/* Email Contact */}
-          <Card className="glass-card p-8 hover:scale-[1.02] transition-all duration-500 group cursor-pointer relative overflow-hidden">
+          <Card className="glass-card p-8 hover:scale-[1.05] hover:rotate-1 transition-all duration-500 group cursor-pointer relative overflow-hidden hover:shadow-2xl hover:shadow-primary/20">
             <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-primary-glow/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             <CardContent className="p-0 relative z-10">
@@ -74,7 +74,7 @@ const Contact = () => {
           </Card>
 
           {/* Schedule Meeting */}
-          <Card className="glass-card p-8 hover:scale-[1.02] transition-all duration-500 group cursor-pointer relative overflow-hidden">
+          <Card className="glass-card p-8 hover:scale-[1.05] hover:rotate-[-1deg] transition-all duration-500 group cursor-pointer relative overflow-hidden hover:shadow-2xl hover:shadow-secondary/20">
             <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 to-secondary-glow/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             <CardContent className="p-0 relative z-10">

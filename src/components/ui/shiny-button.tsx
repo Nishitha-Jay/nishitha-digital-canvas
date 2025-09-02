@@ -134,6 +134,10 @@ export function ShinyButton({ children, onClick, className = "" }: ShinyButtonPr
 
         .shiny-cta span {
           z-index: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
         }
 
         .shiny-cta span::before {

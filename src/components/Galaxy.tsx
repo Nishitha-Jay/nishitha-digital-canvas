@@ -97,8 +97,9 @@ vec3 StarLayer(vec2 uv) {
       float glossLocal = tri(uStarSpeed / (PERIOD * seed + 1.0));
       float flareSize = smoothstep(0.9, 1.0, size) * glossLocal;
 
-      // Simple black/white based on theme
+      // Simple black/white based on theme with enhanced contrast
       vec3 base = uIsDarkMode ? vec3(1.0) : vec3(0.0); // White stars for dark mode, black for light mode
+      float contrast = uIsDarkMode ? 1.0 : 0.8; // Enhanced contrast for light mode
 
       vec2 pad = vec2(tris(seed * 34.0 + uTime * uSpeed / 10.0), tris(seed * 38.0 + uTime * uSpeed / 30.0)) - 0.5;
 
@@ -109,6 +110,8 @@ vec3 StarLayer(vec2 uv) {
       twinkle = mix(1.0, twinkle, uTwinkleIntensity);
       star *= twinkle;
       
+      // Apply contrast enhancement
+      star *= contrast;
       col += star * size * color;
     }
   }
