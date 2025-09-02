@@ -16,7 +16,7 @@ const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Galaxy Background Animation - Contained to hero section */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
+      <div className="absolute inset-0 z-0 [&>*]:pointer-events-auto">
         <Galaxy 
           mouseRepulsion={true}
           mouseInteraction={true}
@@ -28,6 +28,18 @@ const Hero = () => {
           rotationSpeed={0.05}
           twinkleIntensity={0.4}
         />
+      </div>
+
+      {/* Button interaction blocker - prevents galaxy interaction over buttons */}
+      <div className="absolute inset-0 z-50 pointer-events-none">
+        <div className="relative max-w-4xl mx-auto h-full flex items-center justify-center">
+          <div className="text-center px-4">
+            {/* Block galaxy interaction in CTA button area */}
+            <div className="h-16 w-full max-w-lg mx-auto mb-8 pointer-events-auto bg-transparent" style={{ marginTop: 'calc(100vh * 0.6)' }} />
+            {/* Block galaxy interaction in social button area */}
+            <div className="h-16 w-48 mx-auto pointer-events-auto bg-transparent" />
+          </div>
+        </div>
       </div>
       
       {/* Static Background Overlay */}

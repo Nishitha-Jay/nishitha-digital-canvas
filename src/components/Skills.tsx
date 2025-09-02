@@ -67,15 +67,17 @@ const Skills = () => {
             return (
               <Card
                 key={index}
-                className={`glass-card p-6 hover:scale-[1.02] transition-all duration-500 cursor-pointer relative overflow-hidden ${
-                  hoveredCard === index ? 'glow-primary' : ''
+                className={`glass-card p-6 hover:scale-105 hover:rotate-1 transition-all duration-500 cursor-pointer relative overflow-hidden hover:shadow-2xl hover:shadow-primary/30 hover:border-primary/40 ${
+                  hoveredCard === index ? 'glow-primary scale-105 rotate-1' : ''
                 }`}
                 onMouseEnter={() => setHoveredCard(index)}
                 onMouseLeave={() => setHoveredCard(null)}
               >
                 {/* Card Glow Effect */}
                 <div 
-                  className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 hover:opacity-10 transition-opacity duration-500`} 
+                  className={`absolute inset-0 bg-gradient-to-br ${category.color} transition-opacity duration-500 ${
+                    hoveredCard === index ? 'opacity-20' : 'opacity-0'
+                  }`} 
                 />
                 
                 <CardContent className="p-0 relative z-10">
