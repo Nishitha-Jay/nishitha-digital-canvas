@@ -75,8 +75,8 @@ export default function StackFeatureSection({
       <div className="relative w-1/2 h-full flex items-center justify-start overflow-hidden">
         <div className="relative w-[50rem] h-[50rem] translate-x-[50%] flex items-center justify-center">
           {/* Center Circle */}
-          <div className="w-24 h-24 rounded-full bg-card border border-border shadow-lg flex items-center justify-center">
-            <FaReact className="w-12 h-12 text-primary" />
+          <div className="w-32 h-32 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 backdrop-blur-sm border-2 border-primary/30 shadow-2xl glow-primary flex items-center justify-center">
+            <FaReact className="w-16 h-16 text-primary animate-pulse" />
           </div>
 
           {/* Generate Orbits */}
@@ -87,7 +87,7 @@ export default function StackFeatureSection({
             return (
               <div
                 key={orbitIdx}
-                className="absolute rounded-full border-2 border-dotted border-border opacity-30"
+                className="absolute rounded-full border-2 border-dotted border-primary/40 opacity-60"
                 style={{
                   width: size,
                   height: size,
@@ -104,7 +104,7 @@ export default function StackFeatureSection({
                     return (
                       <div
                         key={iconIdx}
-                        className="absolute bg-card border border-border rounded-full p-2 shadow-md transition-transform hover:scale-110"
+                        className="absolute bg-gradient-to-br from-card to-card/80 backdrop-blur-md border-2 border-primary/20 rounded-full p-3 shadow-xl transition-all duration-300 hover:scale-125 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/30 group"
                         style={{
                           left: `${x}%`,
                           top: `${y}%`,
@@ -112,12 +112,16 @@ export default function StackFeatureSection({
                         }}
                       >
                         {cfg.Icon ? (
-                          <cfg.Icon className="w-6 h-6" style={{ color: cfg.color }} />
+                          <cfg.Icon 
+                            className="w-8 h-8 group-hover:scale-110 transition-transform duration-300" 
+                            style={{ color: cfg.color, filter: 'brightness(1.2) saturate(1.3)' }} 
+                          />
                         ) : (
                           <img
                             src={cfg.img}
                             alt="tech icon"
-                            className="w-6 h-6 object-contain"
+                            className="w-8 h-8 object-contain group-hover:scale-110 transition-transform duration-300"
+                            style={{ filter: 'brightness(1.2) saturate(1.3)' }}
                           />
                         )}
                       </div>
