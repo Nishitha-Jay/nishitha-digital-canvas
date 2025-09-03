@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import OrbitingSkills from "@/components/ui/orbiting-skills";
+import StackFeatureSection from "@/components/ui/stack-feature-section";
 import { 
   Users, 
   Lightbulb, 
@@ -43,21 +43,12 @@ const Skills = () => {
       </div>
 
       <div className="max-w-6xl mx-auto relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-16 animate-fade-up">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 gradient-text">
-            What I Bring to the Table
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            A versatile skill set focused on modern web development and digital innovation
-          </p>
-        </div>
-
-        {/* Orbiting Skills Section */}
-        <div className="mb-16 flex justify-center">
-          <div className="w-full max-w-4xl">
-            <OrbitingSkills />
-          </div>
+        {/* Stack Feature Section with Half Circle */}
+        <div className="mb-16 animate-fade-up">
+          <StackFeatureSection
+            title="What I Bring to the Table"
+            description="A versatile skill set focused on modern web development and digital innovation"
+          />
         </div>
 
         {/* Professional Strengths */}

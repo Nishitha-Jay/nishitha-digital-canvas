@@ -242,6 +242,15 @@
   }
 }
 
+@keyframes spin-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Scroll animations */
 .animate-fade-up {
   animation: fade-up 0.8s var(--ease-smooth) forwards;
