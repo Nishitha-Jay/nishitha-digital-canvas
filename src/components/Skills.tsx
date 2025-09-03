@@ -123,13 +123,13 @@ const Skills = () => {
         </div>
 
         {/* Additional Skills Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 relative z-30">
           {additionalSkills.map((skill, index) => {
             const IconComponent = skill.icon;
             return (
               <Card
                 key={index}
-                className="glass-card p-4 text-center hover:scale-110 hover:rotate-1 transition-all duration-300 group cursor-pointer hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/30"
+                className="glass-card p-4 text-center hover:scale-110 hover:rotate-1 transition-all duration-300 group cursor-pointer hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/30 relative z-10"
               >
                 <CardContent className="p-0">
                   <div className="mb-3">
