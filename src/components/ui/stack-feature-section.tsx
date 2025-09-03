@@ -49,9 +49,31 @@ export default function StackFeatureSection({
 
   return (
     <section className="relative max-w-6xl mx-auto flex items-center justify-between h-[30rem] overflow-hidden">
-      {/* Left side: Half circle orbit animation */}
-      <div className="relative w-1/2 h-full flex items-center justify-end overflow-hidden">
-        <div className="relative w-[50rem] h-[50rem] translate-x-[-50%] flex items-center justify-center">
+      {/* Left side: Heading and Text */}
+      <div className="w-1/2 z-10 pr-8">
+        {title && (
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 gradient-text">
+            {title}
+          </h2>
+        )}
+        {description && (
+          <p className="text-xl text-muted-foreground max-w-2xl mb-6">
+            {description}
+          </p>
+        )}
+        {showButtons && (
+          <div className="flex items-center gap-3">
+            <Button variant="default">
+              Get Started
+            </Button>
+            <Button variant="outline">Learn More</Button>
+          </div>
+        )}
+      </div>
+
+      {/* Right side: Half circle orbit animation */}
+      <div className="relative w-1/2 h-full flex items-center justify-start overflow-hidden">
+        <div className="relative w-[50rem] h-[50rem] translate-x-[50%] flex items-center justify-center">
           {/* Center Circle */}
           <div className="w-24 h-24 rounded-full bg-card border border-border shadow-lg flex items-center justify-center">
             <FaReact className="w-12 h-12 text-primary" />
@@ -105,28 +127,6 @@ export default function StackFeatureSection({
             );
           })}
         </div>
-      </div>
-
-      {/* Right side: Heading and Text */}
-      <div className="w-1/2 z-10 pl-8">
-        {title && (
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 gradient-text">
-            {title}
-          </h2>
-        )}
-        {description && (
-          <p className="text-xl text-muted-foreground max-w-2xl mb-6">
-            {description}
-          </p>
-        )}
-        {showButtons && (
-          <div className="flex items-center gap-3">
-            <Button variant="default">
-              Get Started
-            </Button>
-            <Button variant="outline">Learn More</Button>
-          </div>
-        )}
       </div>
     </section>
   );
