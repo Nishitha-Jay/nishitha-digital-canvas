@@ -48,21 +48,21 @@ export default function StackFeatureSection({
   const iconsPerOrbit = Math.ceil(iconConfigs.length / orbitCount);
 
   return (
-    <section className="relative max-w-6xl mx-auto flex items-center justify-between h-[30rem] overflow-hidden">
+    <section className="relative max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between h-auto md:h-[30rem] overflow-hidden px-4 md:px-0">
       {/* Left side: Heading and Text */}
-      <div className="w-1/2 z-10 pr-8">
+      <div className="w-full md:w-1/2 z-10 md:pr-8 mb-8 md:mb-0 text-center md:text-left">
         {title && (
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 gradient-text">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 gradient-text">
             {title}
           </h2>
         )}
         {description && (
-          <p className="text-xl text-muted-foreground max-w-2xl mb-6">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-6 mx-auto md:mx-0">
             {description}
           </p>
         )}
         {showButtons && (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 justify-center md:justify-start">
             <Button variant="default">
               Get Started
             </Button>
@@ -72,8 +72,8 @@ export default function StackFeatureSection({
       </div>
 
       {/* Right side: Half circle orbit animation */}
-      <div className="relative w-1/2 h-full flex items-center justify-start overflow-hidden">
-        <div className="relative w-[50rem] h-[50rem] translate-x-[50%] flex items-center justify-center">
+      <div className="relative w-full md:w-1/2 h-[20rem] md:h-full flex items-center justify-center md:justify-end overflow-hidden">
+        <div className="relative w-[30rem] md:w-[50rem] h-[30rem] md:h-[50rem] md:translate-x-[25%] flex items-center justify-center">
           {/* Center Circle */}
           <div className="w-32 h-32 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 backdrop-blur-sm border-2 border-primary/30 shadow-2xl glow-primary flex items-center justify-center">
             <FaReact className="w-16 h-16 text-primary animate-pulse" />
