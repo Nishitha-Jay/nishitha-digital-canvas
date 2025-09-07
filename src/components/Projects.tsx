@@ -2,10 +2,21 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Github, Clock, Sparkles } from 'lucide-react';
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const Projects = () => {
+  const { ref, isVisible } = useScrollReveal();
+
   return (
-    <section className="py-20 px-4 relative overflow-hidden" id="projects">
+    <section 
+      className={`py-20 px-4 relative overflow-hidden transition-all duration-1000 ease-out ${
+        isVisible 
+          ? 'opacity-100 translate-y-0' 
+          : 'opacity-0 translate-y-12'
+      }`} 
+      id="projects"
+      ref={ref}
+    >
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 right-0 w-72 h-72 bg-accent/5 rounded-full blur-3xl" />

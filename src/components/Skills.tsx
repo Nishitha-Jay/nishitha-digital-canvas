@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import StackFeatureSection from "@/components/ui/stack-feature-section";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { 
   Users, 
   Lightbulb, 
@@ -14,6 +15,7 @@ import {
 
 const Skills = () => {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const { ref, isVisible } = useScrollReveal();
 
   const skillCategories = [
     {
@@ -35,7 +37,15 @@ const Skills = () => {
   ];
 
   return (
-    <section className="py-20 px-4 relative overflow-hidden" id="skills">
+    <section 
+      className={`py-20 px-4 relative overflow-hidden transition-all duration-1000 ease-out ${
+        isVisible 
+          ? 'opacity-100 translate-y-0' 
+          : 'opacity-0 translate-y-12'
+      }`} 
+      id="skills"
+      ref={ref}
+    >
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl" />

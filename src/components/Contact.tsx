@@ -2,8 +2,11 @@ import { Button } from "@/components/ui/button";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Mail, MessageCircle, Calendar, ArrowRight, Sparkles } from 'lucide-react';
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const Contact = () => {
+  const { ref, isVisible } = useScrollReveal();
+  
   const handleContactClick = () => {
     window.location.href = 'mailto:nishitha.jayawardana@example.com?subject=Let\'s%20Connect&body=Hi%20Nishitha,%0A%0AI\'d%20love%20to%20discuss...';
   };
@@ -14,7 +17,15 @@ const Contact = () => {
   };
 
   return (
-    <section className="py-20 px-4 relative overflow-hidden" id="contact">
+    <section 
+      className={`py-20 px-4 relative overflow-hidden transition-all duration-1000 ease-out ${
+        isVisible 
+          ? 'opacity-100 translate-y-0' 
+          : 'opacity-0 translate-y-12'
+      }`} 
+      id="contact"
+      ref={ref}
+    >
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full blur-3xl animate-pulse" />

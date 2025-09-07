@@ -72,8 +72,8 @@ export default function StackFeatureSection({
       </div>
 
       {/* Right side: Half circle orbit animation */}
-      <div className="relative w-full md:w-1/2 h-[20rem] md:h-full flex items-center justify-center md:justify-end overflow-hidden">
-        <div className="relative w-[30rem] md:w-[50rem] h-[30rem] md:h-[50rem] md:translate-x-[25%] flex items-center justify-center">
+      <div className="relative w-full md:w-1/2 h-[18rem] md:h-full flex items-center justify-center md:justify-end overflow-hidden">
+        <div className="relative w-[20rem] sm:w-[25rem] md:w-[50rem] h-[20rem] sm:h-[25rem] md:h-[50rem] md:translate-x-[25%] flex items-center justify-center">
           {/* Center Circle */}
           <div className="w-32 h-32 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 backdrop-blur-sm border-2 border-primary/30 shadow-2xl glow-primary flex items-center justify-center">
             <FaReact className="w-16 h-16 text-primary animate-pulse" />
