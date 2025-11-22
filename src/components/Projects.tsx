@@ -91,7 +91,7 @@ const Projects = () => {
 
               {/* Tech Stack Preview */}
               <div className="flex flex-wrap justify-center gap-2 mb-8">
-                {["React", "TypeScript", "HTML5", "MongoDB", "Tailwind CSS", "Firebase"].map((tech, index) => (
+                {["React", "TypeScript", "HTML5", "MySQL", "Tailwind CSS", "Firebase"].map((tech, index) => (
                   <Badge 
                     key={index}
                     variant="secondary" 
