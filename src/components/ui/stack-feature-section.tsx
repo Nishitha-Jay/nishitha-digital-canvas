@@ -48,7 +48,7 @@ export default function StackFeatureSection({
   const iconsPerOrbit = Math.ceil(iconConfigs.length / orbitCount);
 
   return (
-    <section className="relative max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between h-auto md:h-[30rem] overflow-hidden px-4 md:px-0">
+    <section className="relative max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between h-auto md:h-[30rem] px-4 md:px-0">
       {/* Left side: Heading and Text */}
       <div className="w-full md:w-1/2 z-10 md:pr-8 mb-8 md:mb-0 text-center md:text-left">
         {title && (
