@@ -106,20 +106,20 @@ const Hero = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="w-12 h-12 rounded-full hover:bg-primary/20 hover:scale-125 transition-all duration-300 active:scale-95"
+            className="w-12 h-12 rounded-full bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-primary/10 hover:border-primary/50 hover:scale-110 transition-all duration-300 active:scale-95"
             onClick={() => window.open('https://github.com', '_blank')}
           >
-            <Github className="h-6 w-6" />
+            <Github className="h-6 w-6 text-foreground hover:text-primary transition-colors" />
             <span className="sr-only">GitHub</span>
           </Button>
           
           <Button
             variant="ghost"
             size="icon"
-            className="w-12 h-12 rounded-full hover:bg-primary/20 hover:scale-125 transition-all duration-300 active:scale-95"
+            className="w-12 h-12 rounded-full bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-primary/10 hover:border-primary/50 hover:scale-110 transition-all duration-300 active:scale-95"
             onClick={() => window.open('https://linkedin.com', '_blank')}
           >
-            <Linkedin className="h-6 w-6" />
+            <Linkedin className="h-6 w-6 text-foreground hover:text-primary transition-colors" />
             <span className="sr-only">LinkedIn</span>
           </Button>
         </div>
