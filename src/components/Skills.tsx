@@ -76,7 +76,7 @@ const Skills = () => {
               >
                 {/* Card Glow Effect */}
                 <div 
-                  className={`absolute inset-0 bg-gradient-to-br ${category.color} transition-opacity duration-500 ${
+                  className={`absolute inset-0 bg-gradient-to-br ${category.color} transition-opacity duration-500 pointer-events-none ${
                     hoveredCard === index ? 'opacity-20' : 'opacity-0'
                   }`} 
                 />
