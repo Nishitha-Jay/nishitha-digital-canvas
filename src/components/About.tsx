@@ -66,30 +66,21 @@ const About = () => {
             }
         });
 
-        // Portrait/Mobile/Tablet: image below text, pulls into full view on scroll
+        // Portrait/Mobile/Tablet: image overlaid behind text, reveals as user scrolls past
         mm.add("(orientation: portrait), (max-width: 767px)", () => {
             if (imageContainerRef.current) {
-                gsap.fromTo(imageContainerRef.current,
-                    {
-                        yPercent: 30,
-                        opacity: 0,
-                        scale: 0.9,
-                        filter: "grayscale(100%)",
-                    },
-                    {
-                        yPercent: 0,
-                        opacity: 1,
-                        scale: 1,
-                        filter: "grayscale(0%)",
-                        ease: "power2.out",
-                        scrollTrigger: {
-                            trigger: imageContainerRef.current,
-                            start: "top 90%",
-                            end: "top 40%",
-                            scrub: 1,
-                        }
+                gsap.set(imageContainerRef.current, { opacity: 0, scale: 0.95 });
+                gsap.to(imageContainerRef.current, {
+                    opacity: 1,
+                    scale: 1,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: containerRef.current,
+                        start: "bottom 85%",
+                        end: "bottom 35%",
+                        scrub: 1,
                     }
-                );
+                });
             }
         });
     }, { scope: containerRef });
