@@ -66,30 +66,21 @@ const About = () => {
             }
         });
 
-        // Portrait/Mobile/Tablet: image below text, pulls into full view on scroll
+        // Portrait/Mobile/Tablet: image overlaid behind text, reveals as user scrolls past
         mm.add("(orientation: portrait), (max-width: 767px)", () => {
             if (imageContainerRef.current) {
-                gsap.fromTo(imageContainerRef.current,
-                    {
-                        yPercent: 30,
-                        opacity: 0,
-                        scale: 0.9,
-                        filter: "grayscale(100%)",
-                    },
-                    {
-                        yPercent: 0,
-                        opacity: 1,
-                        scale: 1,
-                        filter: "grayscale(0%)",
-                        ease: "power2.out",
-                        scrollTrigger: {
-                            trigger: imageContainerRef.current,
-                            start: "top 90%",
-                            end: "top 40%",
-                            scrub: 1,
-                        }
+                gsap.set(imageContainerRef.current, { opacity: 0, scale: 0.95 });
+                gsap.to(imageContainerRef.current, {
+                    opacity: 1,
+                    scale: 1,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: containerRef.current,
+                        start: "bottom 85%",
+                        end: "bottom 35%",
+                        scrub: 1,
                     }
-                );
+                });
             }
         });
     }, { scope: containerRef });
@@ -115,8 +106,8 @@ const About = () => {
     };
 
     return (
-        <section ref={containerRef} className="relative min-h-[50vh] landscape:md:min-h-[100vh] flex items-start bg-background px-4 landscape:md:px-20 py-16 landscape:md:py-32 select-none border-t border-border overflow-visible landscape:md:overflow-hidden">
-            <div className="w-full mx-auto flex flex-col landscape:lg:flex-row items-start justify-between gap-12 landscape:lg:gap-8">
+        <section ref={containerRef} className="relative min-h-[50vh] landscape:md:min-h-[100vh] flex items-start bg-background px-4 landscape:md:px-20 py-16 landscape:md:py-32 select-none border-t border-border overflow-hidden">
+            <div className="w-full mx-auto flex flex-col landscape:lg:flex-row items-start justify-between landscape:lg:gap-8 relative">
                 {/* Left Side: Text Content */}
                 <div className="flex-1 w-full relative z-10">
                     {/* Kicker */}
@@ -134,13 +125,12 @@ const About = () => {
                     </div>
                 </div>
 
-                {/* Right Side: Parallax Image */}
-                {/* On mobile (portrait): absolute behind text, same space, GSAP floats it into view on scroll */}
-                {/* On desktop (landscape): relative sticky side column */}
-                <div className="relative w-full landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 ml-auto">
+                {/* Image: On mobile/tablet sits absolute behind text, reveals on scroll past text */}
+                {/* On desktop: relative sticky side column */}
+                <div className="absolute inset-0 z-0 landscape:lg:relative landscape:lg:z-auto landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 landscape:lg:ml-auto">
                     <div
                         ref={imageContainerRef}
-                        className="w-full aspect-[3/4] overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700"
+                        className="w-full h-full landscape:lg:aspect-[3/4] landscape:lg:h-auto overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700 opacity-0 landscape:lg:opacity-80"
                     >
                         <img
                             ref={imageRef}
