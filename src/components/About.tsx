@@ -66,31 +66,30 @@ const About = () => {
             }
         });
 
-        // Portrait/Mobile: image sits behind text, subtly visible, fully reveals as text scrolls away
+        // Portrait/Mobile/Tablet: image below text, pulls into full view on scroll
         mm.add("(orientation: portrait), (max-width: 767px)", () => {
             if (imageContainerRef.current) {
-                // Start state: subtly visible behind text, greyscale, slightly pushed down
-                gsap.set(imageContainerRef.current, {
-                    yPercent: 15,
-                    opacity: 0.3,
-                    scale: 0.95,
-                    filter: "grayscale(100%)",
-                });
-
-                // As text scrolls away, image floats up and becomes fully vivid
-                gsap.to(imageContainerRef.current, {
-                    yPercent: 0,
-                    opacity: 1,
-                    scale: 1,
-                    filter: "grayscale(0%)",
-                    ease: "none",
-                    scrollTrigger: {
-                        trigger: containerRef.current,
-                        start: "top 20%",      // starts early as section reaches near top
-                        end: "bottom 60%",     // fully revealed well before section ends
-                        scrub: 1.5,
+                gsap.fromTo(imageContainerRef.current,
+                    {
+                        yPercent: 30,
+                        opacity: 0,
+                        scale: 0.9,
+                        filter: "grayscale(100%)",
+                    },
+                    {
+                        yPercent: 0,
+                        opacity: 1,
+                        scale: 1,
+                        filter: "grayscale(0%)",
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: imageContainerRef.current,
+                            start: "top 90%",
+                            end: "top 40%",
+                            scrub: 1,
+                        }
                     }
-                });
+                );
             }
         });
     }, { scope: containerRef });
@@ -131,18 +130,17 @@ const About = () => {
                         className="text-[12vw] md:text-[6.5vw] lg:text-[5vw] leading-[0.85] font-black tracking-tighter w-full"
                     >
                         {renderWords()}
-                        {/* Extra scroll space: on mobile gives room for image to expand; desktop for text scroll */}
-                        <div className="h-[30vh] landscape:md:h-[15vh]"></div>
+                        <div className="h-[10vh] landscape:md:h-[15vh]"></div>
                     </div>
                 </div>
 
                 {/* Right Side: Parallax Image */}
                 {/* On mobile (portrait): absolute behind text, same space, GSAP floats it into view on scroll */}
                 {/* On desktop (landscape): relative sticky side column */}
-                <div className="absolute inset-0 landscape:md:relative landscape:md:inset-auto w-full landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 transition-opacity duration-700 ml-auto h-full z-0 pointer-events-none landscape:md:pointer-events-auto">
+                <div className="relative w-full landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 ml-auto">
                     <div
                         ref={imageContainerRef}
-                        className="w-full h-full overflow-hidden landscape:md:sticky landscape:md:top-24 landscape:md:aspect-[3/4] landscape:md:rounded-sm landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700"
+                        className="w-full aspect-[3/4] overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700"
                     >
                         <img
                             ref={imageRef}
