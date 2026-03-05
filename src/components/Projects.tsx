@@ -153,31 +153,35 @@ const Projects = () => {
             return (
               <div
                 key={project.id}
-                className={`project-row group shutter-vertical flex flex-col xl:flex-row xl:items-center justify-between py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 border-b border-border cursor-pointer max-md:pointer-events-none ${isGlobalPressed ? 'shutter-active' : ''}`}
+                className={`project-row group shutter-vertical flex items-center justify-between py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 border-b border-border cursor-pointer max-md:pointer-events-none ${isGlobalPressed ? 'shutter-active' : ''}`}
                 onClick={() => window.open('https://github.com', '_blank')}
               >
-                {/* Left Block: Index & Title */}
-                <div className="flex items-start xl:items-baseline gap-4 md:gap-8 flex-1 shrink">
-                  <span className={`text-xs md:text-xl font-mono text-muted-foreground tracking-widest shrink-0 transition-colors duration-500 pt-[0.4rem] xl:pt-0 ${textClasses}`}>
+                {/* Left Block: Index, Title & Description */}
+                <div className="flex items-start gap-4 md:gap-8 flex-1 min-w-0">
+                  <span className={`text-xs md:text-xl font-mono text-muted-foreground tracking-widest shrink-0 transition-colors duration-500 pt-[0.45rem] md:pt-[0.6rem] ${textClasses}`}>
                     {project.id}
                   </span>
 
-                  <h3 className={`text-[7.5vw] md:text-[5vw] lg:text-[4.5vw] font-black tracking-tighter uppercase leading-[0.95] group-hover:translate-x-4 transition-all duration-500 flex flex-wrap gap-x-3 md:gap-x-5 flex-1 ${textClasses}`}>
-                    {project.title.split(' ').map((word, i) => (
-                      <span key={i} className={`project-word will-change-[opacity,transform] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`}>
-                        {word}
-                      </span>
-                    ))}
-                  </h3>
+                  <div className="flex flex-col flex-1 min-w-0">
+                    <h3 className={`text-[7.5vw] md:text-[5vw] lg:text-[4.5vw] font-black tracking-tighter uppercase leading-[0.95] group-hover:translate-x-2 transition-all duration-500 flex flex-wrap gap-x-3 md:gap-x-5 ${textClasses}`}>
+                      {project.title.split(' ').map((word, i) => (
+                        <span key={i} className={`project-word will-change-[opacity,transform] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`}>
+                          {word}
+                        </span>
+                      ))}
+                    </h3>
+
+                    {/* Description - slides in on hover/touch */}
+                    <div className={`overflow-hidden transition-all duration-500 ease-out ${isGlobalPressed ? 'max-h-32 mt-3 opacity-100' : 'max-h-0 mt-0 opacity-0 group-hover:max-h-32 group-hover:mt-3 group-hover:opacity-100'}`}>
+                      <p className={`text-xs md:text-sm font-medium leading-relaxed max-w-lg tracking-wide transition-colors duration-500 ${isGlobalPressed ? '!text-background/70' : 'group-hover:!text-background/70'}`}>
+                        {project.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Description - visible on hover/touch */}
-                <p className={`text-sm md:text-base leading-relaxed max-w-xl mt-4 xl:mt-0 transition-all duration-500 overflow-hidden ${isGlobalPressed ? 'max-h-40 opacity-100 !text-background/80' : 'max-h-0 opacity-0 group-hover:max-h-40 group-hover:opacity-100 group-hover:!text-background/80'}`}>
-                  {project.description}
-                </p>
-
                 {/* Right Block: Category & Arrow */}
-                <div className={`flex items-center gap-6 mt-8 xl:mt-0 xl:shrink-0 transition-opacity duration-500 opacity-50 ${isGlobalPressed ? 'opacity-100' : 'group-hover:opacity-100'}`}>
+                <div className={`hidden xl:flex items-center gap-6 shrink-0 ml-8 transition-opacity duration-500 opacity-50 ${isGlobalPressed ? 'opacity-100' : 'group-hover:opacity-100'}`}>
                   <span className={`text-sm md:text-base font-bold tracking-widest uppercase transition-colors duration-500 whitespace-nowrap ${textClasses}`}>
                     {project.category}
                   </span>
