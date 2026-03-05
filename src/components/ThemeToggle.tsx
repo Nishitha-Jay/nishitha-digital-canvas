@@ -20,7 +20,7 @@ const ThemeToggle = () => {
       variant="outline"
       size="sm"
       onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-      className="glass-card border-glass-border/50 hover:bg-glass/70 transition-all duration-300"
+      className="rounded-full w-12 h-12 p-0 border-border bg-background transition-colors duration-300 md:hover:bg-foreground md:hover:text-background active:bg-foreground active:text-background active:scale-95"
     >
       {theme === 'light' ? (
         <Moon className="h-4 w-4" />

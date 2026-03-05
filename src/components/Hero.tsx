@@ -1,137 +1,180 @@
-import { useState, useEffect } from 'react';
-import { Button } from "@/components/ui/button";
-import { ShinyButton } from "@/components/ui/shiny-button";
-import { FileText, Mail, Github, Linkedin } from 'lucide-react';
-import heroBackground from '@/assets/hero-bg.jpg';
-import Galaxy from './Galaxy';
+import { ArrowDown } from 'lucide-react';
 import DecryptedText from '@/components/ui/decrypted-text';
+import SplitText from '@/components/ui/SplitText';
+import DigitalSerenity from '@/components/ui/digital-serenity-animated-landing-page';
+import { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const Hero = () => {
+  const container = useRef<HTMLDivElement>(null);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [startDecrypt, setStartDecrypt] = useState(false);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    element?.scrollIntoView({ behavior: 'smooth' });
+  useGSAP(() => {
+    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+    // Animate the small top text
+    tl.fromTo('.hero-top-text',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 1, delay: 0.2 }
+    );
+
+    // Stagger animate the first two words ("I", "Create,")
+    tl.fromTo([wordRefs.current[0], wordRefs.current[1]],
+      { y: '120%', opacity: 0, rotationX: -30 },
+      {
+        y: '0%',
+        opacity: 1,
+        rotationX: 0,
+        duration: 1.5,
+        stagger: 0.2,
+        ease: 'expo.out'
+      },
+      '-=0.6'
+    );
+
+    // Stagger animate the last two words ("I", "Am...") delayed to wait for SplitText
+    tl.fromTo([wordRefs.current[2], wordRefs.current[3]],
+      { y: '120%', opacity: 0, rotationX: -30 },
+      {
+        y: '0%',
+        opacity: 1,
+        rotationX: 0,
+        duration: 1.5,
+        stagger: 0.2,
+        ease: 'expo.out'
+      },
+      '+=0.8' // Wait 0.8s for the "Therefore" SplitText animation to finish its character stagger
+    );
+
+    // Fade in the sub-headline
+    tl.fromTo('.hero-sub',
+      { opacity: 0, y: 30 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        onStart: () => setStartDecrypt(true)
+      },
+      '-=0.6'
+    );
+
+    // Fade in the scroll indicator
+    tl.fromTo('.hero-scroll',
+      { opacity: 0 },
+      { opacity: 1, duration: 1 },
+      '-=0.5'
+    );
+
+    // Fade and scale in "Building Digital Experiences" on scroll
+    const serenityWords = gsap.utils.toArray('.serenity-word') as HTMLElement[];
+    gsap.fromTo(serenityWords,
+      { opacity: 0, y: 50, scale: 0.9, filter: 'blur(10px)' },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+        stagger: 0.3,
+        scrollTrigger: {
+          trigger: '.digital-serenity-wrap',
+          start: 'top 80%',
+          end: 'bottom 60%',
+          scrub: 1, // Smooth scrub animation tied directly to scroll
+        }
+      }
+    );
+  }, { scope: container });
+
+  const scrollToWork = () => {
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Galaxy Background Animation - Contained to hero section */}
-      <div className="absolute inset-0 z-0 [&>*]:pointer-events-auto">
-        <Galaxy 
-          mouseRepulsion={true}
-          mouseInteraction={true}
-          density={1.2}
-          glowIntensity={0.4}
-          saturation={0.6}
-          hueShift={260}
-          transparent={true}
-          rotationSpeed={0.05}
-          twinkleIntensity={0.4}
-        />
-      </div>
+    <div ref={container}>
+      {/* First Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center px-4 md:px-20 pt-20 bg-background text-foreground">
+        <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
+          {/* Top Small Text */}
+          <div className="hero-top-text mb-8 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-white">
+            NISHITHA JAY
+          </div>
 
-      {/* Button interaction blocker - prevents galaxy interaction over buttons */}
-      <div className="absolute inset-0 z-50 pointer-events-none">
-        <div className="relative max-w-4xl mx-auto h-full flex items-center justify-center">
-          <div className="text-center px-4">
-            {/* Block galaxy interaction in CTA button area */}
-            <div className="h-16 w-full max-w-lg mx-auto mb-8 pointer-events-auto bg-transparent" style={{ marginTop: 'calc(100vh * 0.6)' }} />
-            {/* Block galaxy interaction in social button area */}
-            <div className="h-16 w-48 mx-auto pointer-events-auto bg-transparent" />
+          {/* New Massive Typography Statement */}
+          <h1 className="text-[14vw] md:text-[10vw] font-black leading-[0.85] tracking-tighter uppercase mb-6 flex flex-col items-center" style={{ perspective: '1000px' }}>
+            <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
+              <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[0] = el} className="text-muted-foreground inline-block hover:text-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>I</span></div>
+              <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[1] = el} className="text-muted-foreground inline-block hover:text-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>Create,</span></div>
+            </div>
+            <div className="flex justify-center w-full py-2">
+              <SplitText
+                text="Therefore"
+                className="text-primary cursor-default"
+                tag="span"
+                delay={80}
+                animationDelay={1.5}
+                duration={1.25}
+                ease="power4.out"
+                splitType="chars"
+                from={{ opacity: 0, y: 120, rotationX: -30 }}
+                to={{ opacity: 1, y: 0, rotationX: 0 }}
+                threshold={0.1}
+                rootMargin="-100px"
+                textAlign="center"
+              />
+            </div>
+            <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
+              <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[2] = el} className="text-foreground inline-block hover:text-muted-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>I</span></div>
+              <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[3] = el} className="text-foreground inline-block hover:text-muted-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>Am...</span></div>
+            </div>
+          </h1>
+
+          {/* Sub-headline */}
+          <p className="hero-sub mt-8 md:mt-12 text-base md:text-xl font-semibold tracking-widest max-w-xl text-muted-foreground uppercase">
+            <DecryptedText
+              text="CONTEMPORARY DESIGN ┃ TECHNOLOGIST ┃AMBCS(UK)"
+              animateOn="custom"
+              customTrigger={startDecrypt}
+              speed={20}
+              maxIterations={10}
+              sequential={true}
+              revealDirection="start"
+              className="text-foreground"
+              encryptedClassName="text-foreground/30"
+            />
+          </p>
+
+          {/* Scroll Indicator */}
+          <div className="mt-4 md:mt-24 mb-2 md:mb-12 w-full flex justify-center flex-grow items-end">
+            <button
+              onClick={scrollToWork}
+              className="hero-scroll hover:text-primary transition-colors animate-bounce focus:outline-none flex flex-col items-center gap-2 text-sm font-bold tracking-widest text-muted-foreground"
+            >
+              <span>SCROLL</span>
+              <ArrowDown size={20} />
+            </button>
           </div>
         </div>
-      </div>
-      
-      {/* Static Background Overlay */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center opacity-10 pointer-events-none z-0"
-        style={{ backgroundImage: `url(${heroBackground})` }}
-      />
-      
-      {/* Floating Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
-        <div className="absolute top-20 left-20 w-32 h-32 bg-primary/10 rounded-full blur-xl float animate-pulse" />
-        <div className="absolute top-40 right-32 w-24 h-24 bg-secondary/10 rounded-full blur-lg float-delayed animate-pulse" />
-        <div className="absolute bottom-32 left-1/4 w-16 h-16 bg-accent/10 rounded-full blur-md float animate-pulse" />
-      </div>
+      </section>
 
-      {/* Main Content */}
-      <div className="relative z-[60] text-center px-4 max-w-4xl mx-auto pointer-events-auto">
-        {/* Animated Name */}
-        <h1 className="text-6xl md:text-8xl lg:text-9xl font-black mb-6 tracking-tight font-sans">
-          <DecryptedText
-            text="Nishitha Jayawardana"
-            animateOn="view"
-            speed={60}
-            maxIterations={15}
-            sequential={true}
-            revealDirection="start"
-            className="text-foreground"
-            encryptedClassName="text-foreground/30"
-            parentClassName="block"
-          />
-        </h1>
-
-        {/* Title */}
-        <h2 className="text-xl md:text-2xl lg:text-3xl text-muted-foreground mb-6 font-light">
-          IT Undergraduate & Digital Innovator
-        </h2>
-
-        {/* Mission Statement */}
-        <p className="text-lg md:text-xl text-foreground/80 mb-8 leading-relaxed text-balance max-w-2xl mx-auto">
-          I help businesses embrace digital transformation through technology and modern web practices.
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
-          <ShinyButton 
-            className="primary-variant min-w-[200px]"
-            onClick={() => window.open('#', '_blank')}
-          >
-            <FileText className="mr-2 h-5 w-5" />
-            View My Resume
-          </ShinyButton>
-          
-          <ShinyButton 
-            className="secondary-variant min-w-[200px]"
-            onClick={() => scrollToSection('contact')}
-          >
-            <Mail className="mr-2 h-5 w-5" />
-            Contact Me
-          </ShinyButton>
-        </div>
-
-        {/* Social Links */}
-        <div className="flex justify-center gap-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-12 h-12 rounded-full bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-primary/10 hover:border-primary/50 hover:scale-110 transition-all duration-300 active:scale-95"
-            onClick={() => window.open('https://github.com', '_blank')}
-          >
-            <Github className="h-6 w-6 text-foreground hover:text-primary transition-colors" />
-            <span className="sr-only">GitHub</span>
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-12 h-12 rounded-full bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-primary/10 hover:border-primary/50 hover:scale-110 transition-all duration-300 active:scale-95"
-            onClick={() => window.open('https://linkedin.com', '_blank')}
-          >
-            <Linkedin className="h-6 w-6 text-foreground hover:text-primary transition-colors" />
-            <span className="sr-only">LinkedIn</span>
-          </Button>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 border-2 border-primary/50 rounded-full flex justify-center">
-            <div className="w-1 h-3 bg-primary rounded-full mt-2 animate-pulse" />
+      {/* Second Section for previous hero text */}
+      <div className="border-t border-border mt-auto digital-serenity-wrap">
+        <DigitalSerenity>
+          <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
+            {/* Original Massive Typography Statement */}
+            <h2 className="text-[12vw] md:text-[8vw] font-black leading-[0.85] tracking-tighter uppercase flex flex-col cursor-default">
+              <span className="serenity-word text-muted-foreground block inline-block transition-colors hover:text-foreground">Building</span>
+              <span className="serenity-word text-primary block inline-block transition-colors hover:scale-[1.02]">Digital</span>
+              <span className="serenity-word text-foreground block inline-block transition-colors hover:text-muted-foreground">Experiences</span>
+            </h2>
           </div>
-        </div>
+        </DigitalSerenity>
       </div>
-    </section>
+    </div>
   );
 };
 

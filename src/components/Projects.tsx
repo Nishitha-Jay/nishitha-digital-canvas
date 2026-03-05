@@ -1,141 +1,237 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ExternalLink, Github, Clock, Sparkles } from 'lucide-react';
-import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const Projects = () => {
-  const { ref, isVisible } = useScrollReveal();
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+
+  // Global hold state for mobile (mirrors Core Skills touch behavior)
+  const [isGlobalPressed, setIsGlobalPressed] = useState(false);
+
+  const projects = [
+    { id: '01', title: 'CUSTOMER SURVEY PLATFORM', category: 'FULL-STACK DEVELOPMENT' },
+    { id: '02', title: 'E-COMMERCE ONLINE STORE', category: 'E-COMMERCE WEB DEVELOPMENT' },
+    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN' },
+  ];
+
+  useGSAP(() => {
+    // 1. Header letter-by-letter scroll reveal (matches Hero "Building Digital Experiences")
+    const headerChars = gsap.utils.toArray<HTMLSpanElement>('.works-char');
+    gsap.fromTo(headerChars,
+      { opacity: 0, y: 50, scale: 0.9, filter: 'blur(10px)' },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+        stagger: 0.03,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 80%',
+          end: 'top 30%',
+          scrub: 1,
+        }
+      }
+    );
+
+    // 2. Subtitle fade out and blur on scrub (anchors the section top)
+    if (subtitleRef.current) {
+      gsap.to(subtitleRef.current, {
+        opacity: 0,
+        filter: "blur(15px)",
+        y: -30,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "+=400",
+          scrub: true,
+        }
+      });
+    }
+
+    // 3. Project Rows Reveal
+    const rows = gsap.utils.toArray<HTMLDivElement>('.project-row');
+    rows.forEach((row) => {
+      gsap.fromTo(row,
+        { opacity: 0, y: 50 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: row,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          }
+        }
+      );
+    });
+
+    // 3.5 Project Text Word-by-Word Scrub
+    const projectWords = gsap.utils.toArray<HTMLSpanElement>('.project-word');
+    gsap.fromTo(projectWords,
+      { opacity: 0.2 },
+      {
+        opacity: 1,
+        stagger: 0.05,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 50%",
+          end: "+=500",
+          scrub: true,
+        }
+      }
+    );
+
+    // 4. Mobile Press Button Visibility Scrub
+    ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: "top 60%",
+      end: "bottom 30%",
+      onEnter: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
+      onLeave: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
+      onEnterBack: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
+      onLeaveBack: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
+    });
+
+  }, { scope: sectionRef });
 
   return (
-    <section 
-      className={`py-20 px-4 relative overflow-hidden transition-all duration-1000 ease-out ${
-        isVisible 
-          ? 'opacity-100 translate-y-0' 
-          : 'opacity-0 translate-y-12'
-      }`} 
+    <section
+      ref={sectionRef}
       id="projects"
-      ref={ref}
+      className="py-32 relative bg-background border-t border-border select-none"
     >
-      {/* Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 right-0 w-72 h-72 bg-accent/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 left-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
-      </div>
+      <div className="max-w-[1400px] mx-auto flex flex-col px-4 md:px-16 lg:px-20">
 
-      <div className="max-w-6xl mx-auto relative z-[60]">
-        {/* Section Header */}
-        <div className="text-center mb-16 animate-fade-up">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            <span className="gradient-text">Real Work.</span>{" "}
-            <span className="gradient-text-accent">Real Results.</span>
+        {/* Massive Header & Subtitle */}
+        <div className="flex flex-col mb-16 md:mb-32 md:items-center">
+          <h2
+            ref={headerRef}
+            className="text-[12vw] font-black leading-[0.85] tracking-tighter uppercase text-left md:text-center"
+          >
+            <span className="block">
+              {'SELECTED'.split('').map((char, i) => (
+                <span key={`s-${i}`} className="works-char inline-block will-change-[opacity,transform,filter]">
+                  {char}
+                </span>
+              ))}
+            </span>
+            <span className="text-primary italic pr-4 block">
+              {'WORKS'.split('').map((char, i) => (
+                <span key={`w-${i}`} className="works-char inline-block will-change-[opacity,transform,filter]">
+                  {char}
+                </span>
+              ))}
+            </span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Showcasing practical applications of technology and problem-solving skills
+          <p
+            ref={subtitleRef}
+            className="mt-6 md:mt-10 text-sm md:text-base font-medium text-muted-foreground uppercase tracking-[0.2em] leading-relaxed max-w-lg md:text-center will-change-[filter,opacity,transform]"
+          >
+            A curated archive of featured executions demonstrating scale, performance, and aesthetic precision.
           </p>
         </div>
 
-        {/* Coming Soon Card */}
-        <div className="flex justify-center">
-          <Card className="glass-card max-w-2xl w-full p-8 text-center relative overflow-hidden group hover:scale-[1.02] transition-all duration-500">
-            {/* Animated Background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            {/* Floating Icons */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              <div className="absolute top-4 right-4 text-primary/20 animate-bounce">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <div className="absolute bottom-4 left-4 text-secondary/20 animate-pulse">
-                <Github className="h-8 w-8" />
-              </div>
-              <div className="absolute top-1/2 left-4 text-accent/20 animate-ping">
-                <ExternalLink className="h-4 w-4" />
-              </div>
-            </div>
+        {/* Project List */}
+        <div className="w-full flex flex-col border-t border-border">
+          {projects.map((project) => {
+            // Text inverts when shutter is active (hover on desktop, press on mobile)
+            const textClasses = isGlobalPressed
+              ? "!text-background"
+              : "group-hover:!text-background";
 
-            <CardContent className="relative z-[70] p-0 pointer-events-auto">
-              {/* Icon */}
-              <div className="mb-6">
-                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Clock className="h-8 w-8 text-white animate-spin" style={{animationDuration: '8s'}} />
+            return (
+              <div
+                key={project.id}
+                className={`project-row group shutter-vertical flex flex-col xl:flex-row xl:items-center justify-between py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 border-b border-border cursor-pointer max-md:pointer-events-none ${isGlobalPressed ? 'shutter-active' : ''}`}
+                onClick={() => window.open('https://github.com', '_blank')}
+              >
+                {/* Left Block: Index & Title */}
+                <div className="flex items-start xl:items-baseline gap-4 md:gap-8 flex-1 shrink">
+                  <span className={`text-xs md:text-xl font-mono text-muted-foreground tracking-widest shrink-0 transition-colors duration-500 pt-[0.4rem] xl:pt-0 ${textClasses}`}>
+                    {project.id}
+                  </span>
+
+                  <h3 className={`text-[7.5vw] md:text-[5vw] lg:text-[4.5vw] font-black tracking-tighter uppercase leading-[0.95] group-hover:translate-x-4 transition-all duration-500 flex flex-wrap gap-x-3 md:gap-x-5 flex-1 ${textClasses}`}>
+                    {project.title.split(' ').map((word, i) => (
+                      <span key={i} className={`project-word will-change-[opacity,transform] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`}>
+                        {word}
+                      </span>
+                    ))}
+                  </h3>
+                </div>
+
+                {/* Right Block: Category & Arrow */}
+                <div className={`flex items-center gap-6 mt-8 xl:mt-0 xl:shrink-0 transition-opacity duration-500 opacity-50 ${isGlobalPressed ? 'opacity-100' : 'group-hover:opacity-100'}`}>
+                  <span className={`text-sm md:text-base font-bold tracking-widest uppercase transition-colors duration-500 ${textClasses}`}>
+                    {project.category}
+                  </span>
+                  <div className={`p-2 rounded-full transition-colors duration-500 ${isGlobalPressed ? 'bg-background text-primary' : 'bg-transparent text-primary group-hover:bg-background group-hover:text-primary'}`}>
+                    <ArrowRight className={`-rotate-45 transition-transform duration-500 ${isGlobalPressed ? 'rotate-0' : 'group-hover:rotate-0'}`} size={32} />
+                  </div>
                 </div>
               </div>
-
-              {/* Content */}
-              <h3 className="text-2xl md:text-3xl font-bold mb-4 gradient-text">
-                Exciting Projects Coming Soon
-              </h3>
-              
-              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                I'm currently working on innovative projects that showcase modern web development, 
-                digital transformation solutions, and creative problem-solving approaches.
-              </p>
-
-              {/* Feature Preview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                <div className="glass-card p-4">
-                  <h4 className="font-semibold mb-2 text-primary">Full-Stack Applications</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Modern web apps with React, Node.js, and database integration
-                  </p>
-                </div>
-                
-                <div className="glass-card p-4">
-                  <h4 className="font-semibold mb-2 text-secondary">Digital Solutions</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Business automation tools and workflow optimization systems
-                  </p>
-                </div>
-              </div>
-
-              {/* Tech Stack Preview */}
-              <div className="flex flex-wrap justify-center gap-2 mb-8">
-                {["React", "TypeScript", "HTML5", "MySQL", "Tailwind CSS", "PHP"].map((tech, index) => (
-                  <Badge 
-                    key={index}
-                    variant="secondary" 
-                    className="glass-card border-glass-border/30 hover:scale-105 transition-transform duration-200"
-                  >
-                    {tech}
-                  </Badge>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button 
-                  variant="outline" 
-                  className="btn-glass"
-                  onClick={() => window.open('https://github.com', '_blank')}
-                >
-                  <Github className="mr-2 h-4 w-4" />
-                  Follow Progress on GitHub
-                </Button>
-                
-                <Button 
-                  className="btn-gradient"
-                  onClick={() => {
-                    const element = document.getElementById('contact');
-                    element?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  Let's Build Together
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+            );
+          })}
         </div>
 
-        {/* Timeline Preview */}
-        <div className="mt-16 text-center">
-          <div className="glass-card inline-block px-6 py-3 rounded-full">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-              <span>New projects launching in 2024</span>
-              <div className="w-2 h-2 bg-secondary rounded-full animate-pulse animation-delay-300" />
-            </div>
+        {/* View All Button */}
+        <div className="mt-20 flex justify-center">
+          <button
+            className="flex items-center gap-4 text-xl md:text-2xl font-bold tracking-tighter hover:text-primary transition-colors uppercase group"
+            onClick={() => window.open('https://github.com', '_blank')}
+          >
+            VIEW FULL ARCHIVE
+            <span className="bg-foreground text-background group-hover:bg-primary rounded-full p-2 transition-colors">
+              <ArrowRight size={24} />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── Mobile/Tablet "Press & Hold" Button ── */}
+      <div
+        id="projects-mobile-press-wrapper"
+        className="md:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
+      >
+        <div
+          className="w-24 h-24 rounded-full bg-background border border-border flex items-center justify-center shadow-lg cursor-pointer"
+          onTouchStart={() => setIsGlobalPressed(true)}
+          onTouchEnd={() => setIsGlobalPressed(false)}
+          onMouseDown={() => setIsGlobalPressed(true)}
+          onMouseUp={() => setIsGlobalPressed(false)}
+          onMouseLeave={() => setIsGlobalPressed(false)}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {/* Rotating Circular Text SVG */}
+          <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-[spin_10s_linear_infinite]">
+            <path
+              id="circlePath2"
+              d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"
+              fill="transparent"
+            />
+            <text fontSize="12" fontWeight="bold" letterSpacing="2" className="fill-foreground">
+              <textPath href="#circlePath2" startOffset="0%">
+                PRESS • HOLD • PRESS • HOLD •
+              </textPath>
+            </text>
+          </svg>
+
+          {/* Center Icon */}
+          <div className={`w-10 h-10 rounded-full transition-colors duration-300 flex items-center justify-center ${isGlobalPressed ? 'bg-primary text-background' : 'bg-transparent text-primary'}`}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+            </svg>
           </div>
         </div>
       </div>

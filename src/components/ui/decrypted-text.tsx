@@ -29,7 +29,8 @@ interface DecryptedTextProps {
   className?: string;
   parentClassName?: string;
   encryptedClassName?: string;
-  animateOn?: 'hover' | 'view';
+  animateOn?: 'hover' | 'view' | 'custom';
+  customTrigger?: boolean;
 }
 
 export default function DecryptedText({
@@ -44,6 +45,7 @@ export default function DecryptedText({
   parentClassName = '',
   encryptedClassName = '',
   animateOn = 'hover',
+  customTrigger = false,
 }: DecryptedTextProps) {
   const [displayText, setDisplayText] = useState(text);
   const [isHovering, setIsHovering] = useState(false);
@@ -192,12 +194,19 @@ export default function DecryptedText({
     };
   }, [animateOn, hasAnimated]);
 
+  useEffect(() => {
+    if (animateOn === 'custom' && customTrigger && !hasAnimated) {
+      setIsHovering(true);
+      setHasAnimated(true);
+    }
+  }, [animateOn, customTrigger, hasAnimated]);
+
   const hoverProps =
     animateOn === 'hover'
       ? {
-          onMouseEnter: () => setIsHovering(true),
-          onMouseLeave: () => setIsHovering(false)
-        }
+        onMouseEnter: () => setIsHovering(true),
+        onMouseLeave: () => setIsHovering(false)
+      }
       : {};
 
   return (
