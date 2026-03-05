@@ -15,9 +15,9 @@ const Projects = () => {
   const [isGlobalPressed, setIsGlobalPressed] = useState(false);
 
   const projects = [
-    { id: '01', title: 'CUSTOMER SURVEY PLATFORM', category: 'FULL-STACK DEVELOPMENT' },
-    { id: '02', title: 'E-COMMERCE ONLINE STORE', category: 'E-COMMERCE WEB DEVELOPMENT' },
-    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN' },
+    { id: '01', title: 'CUSTOMER SURVEY PLATFORM', category: 'FULL-STACK DEVELOPMENT', description: 'Design & development of a full-stack web application for SMEs to collect and analyze customer feedback through an intuitive drag-and-drop survey builder with real-time analytics dashboard.' },
+    { id: '02', title: 'E-COMMERCE ONLINE STORE', category: 'E-COMMERCE WEB DEVELOPMENT', description: 'End-to-end e-commerce solution featuring dynamic product catalogs, secure payment gateway integration, inventory management, and a conversion-optimized checkout flow built for scale.' },
+    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN', description: 'Crafted a visually striking portfolio experience with micro-interactions, scroll-driven animations, and responsive layouts — designed to leave a lasting impression on every visitor.' },
   ];
 
   useGSAP(() => {
