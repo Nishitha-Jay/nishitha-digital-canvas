@@ -15,9 +15,9 @@ const Projects = () => {
   const [isGlobalPressed, setIsGlobalPressed] = useState(false);
 
   const projects = [
-    { id: '01', title: 'CUSTOMER SURVEY PLATFORM', category: 'FULL-STACK DEVELOPMENT' },
-    { id: '02', title: 'E-COMMERCE ONLINE STORE', category: 'E-COMMERCE WEB DEVELOPMENT' },
-    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN' },
+    { id: '01', title: 'CUSTOMER SURVEY PLATFORM', category: 'FULL-STACK DEVELOPMENT', description: 'Design & development of a full-stack web application for SMEs to collect and analyze customer feedback through an intuitive drag-and-drop survey builder with real-time analytics dashboard.' },
+    { id: '02', title: 'E-COMMERCE ONLINE STORE', category: 'E-COMMERCE WEB DEVELOPMENT', description: 'End-to-end e-commerce solution featuring dynamic product catalogs, secure payment gateway integration, inventory management, and a conversion-optimized checkout flow built for scale.' },
+    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN', description: 'Crafted a visually striking portfolio experience with micro-interactions, scroll-driven animations, and responsive layouts — designed to leave a lasting impression on every visitor.' },
   ];
 
   useGSAP(() => {
@@ -171,9 +171,14 @@ const Projects = () => {
                   </h3>
                 </div>
 
+                {/* Description - visible on hover/touch */}
+                <p className={`text-sm md:text-base leading-relaxed max-w-xl mt-4 xl:mt-0 transition-all duration-500 overflow-hidden ${isGlobalPressed ? 'max-h-40 opacity-100 !text-background/80' : 'max-h-0 opacity-0 group-hover:max-h-40 group-hover:opacity-100 group-hover:!text-background/80'}`}>
+                  {project.description}
+                </p>
+
                 {/* Right Block: Category & Arrow */}
                 <div className={`flex items-center gap-6 mt-8 xl:mt-0 xl:shrink-0 transition-opacity duration-500 opacity-50 ${isGlobalPressed ? 'opacity-100' : 'group-hover:opacity-100'}`}>
-                  <span className={`text-sm md:text-base font-bold tracking-widest uppercase transition-colors duration-500 ${textClasses}`}>
+                  <span className={`text-sm md:text-base font-bold tracking-widest uppercase transition-colors duration-500 whitespace-nowrap ${textClasses}`}>
                     {project.category}
                   </span>
                   <div className={`p-2 rounded-full transition-colors duration-500 ${isGlobalPressed ? 'bg-background text-primary' : 'bg-transparent text-primary group-hover:bg-background group-hover:text-primary'}`}>
