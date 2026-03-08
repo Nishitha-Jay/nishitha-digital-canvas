@@ -82,12 +82,12 @@ const Hero = () => {
         y: 0,
         scale: 1,
         filter: 'blur(0px)',
-        stagger: 0.3,
+        stagger: 0.1,
         scrollTrigger: {
           trigger: '.digital-serenity-wrap',
-          start: 'top 80%',
-          end: 'bottom 60%',
-          scrub: 1, // Smooth scrub animation tied directly to scroll
+          start: 'top 90%',
+          end: 'top 50%',
+          scrub: 0.5,
         }
       }
     );
