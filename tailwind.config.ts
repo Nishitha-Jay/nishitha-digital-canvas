@@ -19,9 +19,9 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				inter: ['Inter', 'sans-serif'],
+				inter: ['"Inter Tight"', 'sans-serif'],
 				'sf-pro': ['"SF Pro Display"', 'system-ui', '-apple-system', 'sans-serif'],
-				sans: ['"SF Pro Display"', 'Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+				sans: ['"SF Pro Display"', '"Inter Tight"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
