@@ -34,10 +34,16 @@ const Skills = () => {
       desc: 'Creating intuitive and engaging digital user journeys.'
     },
     {
-      name: 'BACKEND ENGINEERING',
+      name: 'PROJECT MANAGEMENT',
       percent: '80',
       index: '04',
-      desc: 'Building secure, high-performance server-side applications.'
+      desc: 'Leading cross-functional teams to deliver projects on time and budget.'
+    },
+    {
+      name: 'LEAD GEN/ GROWTH MARKETING & SEO',
+      percent: '85',
+      index: '05',
+      desc: 'Performance Marketing with SEO specialisation to drive measurable growth.'
     },
   ];
 
@@ -237,7 +243,7 @@ const Skills = () => {
             return (
               <div
                 key={skill.index}
-                className={`skill-item group shutter-vertical border-b border-border py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 cursor-pointer max-md:pointer-events-none transition-opacity duration-300 ${isGlobalPressed ? 'shutter-active' : ''} ${opacityClass}`}
+                className={`skill-item group shutter-vertical border-b border-border py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 cursor-pointer touch-device-pointer-none transition-opacity duration-300 ${isGlobalPressed ? 'shutter-active' : ''} ${opacityClass}`}
               >
                 {/* Information Row - Flex row forcing space between */}
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 xl:gap-8 w-full">
@@ -275,10 +281,14 @@ const Skills = () => {
       {/* GSAP ScrollTrigger turns opacity-100 and pointer-events-auto when in section bounds */}
       <div
         id="mobile-press-wrapper"
-        className="md:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
+        className="touch-device-only lg:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
       >
         <div
-          className="w-24 h-24 rounded-full bg-background border border-border flex items-center justify-center shadow-lg pointer-events-auto cursor-pointer"
+          className={`
+              press-indicator rounded-full border border-primary/30 bg-background/80 backdrop-blur-md
+              px-6 py-3 flex items-center gap-3 transition-colors duration-300 select-none cursor-pointer
+              ${isGlobalPressed ? 'bg-primary/20 border-primary/60' : ''}
+          `}
           onTouchStart={() => setIsGlobalPressed(true)}
           onTouchEnd={() => setIsGlobalPressed(false)}
           onMouseDown={() => setIsGlobalPressed(true)}
@@ -286,26 +296,13 @@ const Skills = () => {
           onMouseLeave={() => setIsGlobalPressed(false)}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {/* Rotating Circular Text SVG */}
-          <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-[spin_10s_linear_infinite]">
-            <path
-              id="circlePath"
-              d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"
-              fill="transparent"
-            />
-            <text fontSize="12" fontWeight="bold" letterSpacing="2" className="fill-foreground">
-              <textPath href="#circlePath" startOffset="0%">
-                PRESS • HOLD • PRESS • HOLD •
-              </textPath>
-            </text>
-          </svg>
-
-          {/* Center Icon */}
-          <div className={`w-10 h-10 rounded-full transition-colors duration-300 flex items-center justify-center ${isGlobalPressed ? 'bg-primary text-background' : 'bg-transparent text-primary'}`}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
-            </svg>
+          <div className="relative w-4 h-4 rounded-full border border-primary/50 flex items-center justify-center">
+            <div className={`w-2 h-2 rounded-full bg-primary transition-transform duration-300 ${isGlobalPressed ? 'scale-150' : 'animate-pulse'}`} />
+            <div className={`absolute inset-0 rounded-full border-t border-primary origin-center transition-transform duration-1000 ${isGlobalPressed ? 'rotate-180 opacity-100' : 'rotate-0 opacity-0'}`} />
           </div>
+          <span className="text-xs font-bold tracking-[0.2em] text-primary uppercase whitespace-nowrap">
+            {isGlobalPressed ? 'Revealing...' : 'Press & Hold'}
+          </span>
         </div>
       </div>
     </section>

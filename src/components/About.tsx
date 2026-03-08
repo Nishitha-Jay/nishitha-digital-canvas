@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -10,6 +10,7 @@ const About = () => {
     const textRef = useRef<HTMLDivElement>(null);
     const imageContainerRef = useRef<HTMLDivElement>(null);
     const imageRef = useRef<HTMLImageElement>(null);
+    const [isGlobalPressed, setIsGlobalPressed] = useState(false);
 
     useGSAP(() => {
         const mm = gsap.matchMedia();
@@ -69,7 +70,7 @@ const About = () => {
         // Portrait/Mobile/Tablet: image overlaid behind text, reveals as user scrolls past
         mm.add("(orientation: portrait), (max-width: 767px)", () => {
             if (imageContainerRef.current) {
-                gsap.set(imageContainerRef.current, { opacity: 0, scale: 0.95 });
+                gsap.set(imageContainerRef.current, { opacity: 0.3, scale: 0.95 });
                 gsap.to(imageContainerRef.current, {
                     opacity: 1,
                     scale: 1,
@@ -83,6 +84,18 @@ const About = () => {
                 });
             }
         });
+
+        // Mobile Button Visibility on Scroll
+        ScrollTrigger.create({
+            trigger: containerRef.current,
+            start: "top 60%", // show when section enters mid-viewport
+            end: "bottom 30%", // hide when scrolling past
+            onEnter: () => gsap.to("#about-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
+            onLeave: () => gsap.to("#about-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
+            onEnterBack: () => gsap.to("#about-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
+            onLeaveBack: () => gsap.to("#about-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
+        });
+
     }, { scope: containerRef });
 
     const rawText = "I'm a selectively skilled contemporary designer with business background focused on producing high quality & visually captivating experiences.";
@@ -118,19 +131,19 @@ const About = () => {
                     {/* Scrubbing Text Container */}
                     <div
                         ref={textRef}
-                        className="text-[12vw] md:text-[6.5vw] lg:text-[5vw] leading-[0.85] font-black tracking-tighter w-full"
+                        className={`text-[12vw] md:text-[6.5vw] lg:text-[5vw] leading-[0.85] font-black tracking-tighter w-full transition-all duration-500 will-change-[filter,opacity] ${isGlobalPressed ? 'blur-[8px] opacity-20' : 'blur-0 opacity-100'}`}
                     >
                         {renderWords()}
                         <div className="h-[10vh] landscape:md:h-[15vh]"></div>
                     </div>
                 </div>
 
-                {/* Image: On mobile/tablet sits absolute behind text, reveals on scroll past text */}
+                {/* Image: On mobile/tablet sits absolute behind text, reveals on scroll past text or press */}
                 {/* On desktop: relative sticky side column */}
-                <div className="absolute inset-0 z-0 landscape:lg:relative landscape:lg:z-auto landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 landscape:lg:ml-auto">
+                <div className={`absolute inset-0 z-0 landscape:lg:relative landscape:lg:z-auto landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 landscape:lg:ml-auto transition-opacity duration-500 ${isGlobalPressed ? 'opacity-100 !z-20' : ''}`}>
                     <div
                         ref={imageContainerRef}
-                        className="w-full h-full landscape:lg:aspect-[3/4] landscape:lg:h-auto overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700 opacity-0 landscape:lg:opacity-80"
+                        className={`w-full h-full landscape:lg:aspect-[3/4] landscape:lg:h-auto overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700 opacity-0 landscape:lg:opacity-80 ${isGlobalPressed ? '!opacity-100 !scale-100 !grayscale-0' : ''}`}
                     >
                         <img
                             ref={imageRef}
@@ -139,6 +152,34 @@ const About = () => {
                             className="absolute inset-0 w-full h-full object-cover object-center"
                         />
                     </div>
+                </div>
+            </div>
+
+            {/* ── Mobile/Tablet "Press & Hold" Button ── */}
+            <div
+                id="about-mobile-press-wrapper"
+                className="touch-device-only lg:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95 duration-500"
+            >
+                <div
+                    className={`
+                        press-indicator rounded-full border border-primary/30 bg-background/80 backdrop-blur-md
+                        px-6 py-3 flex items-center gap-3 transition-colors duration-300 select-none cursor-pointer
+                        ${isGlobalPressed ? 'bg-primary/20 border-primary/60' : ''}
+                    `}
+                    onTouchStart={() => setIsGlobalPressed(true)}
+                    onTouchEnd={() => setIsGlobalPressed(false)}
+                    onMouseDown={() => setIsGlobalPressed(true)}
+                    onMouseUp={() => setIsGlobalPressed(false)}
+                    onMouseLeave={() => setIsGlobalPressed(false)}
+                    onContextMenu={(e) => e.preventDefault()}
+                >
+                    <div className="relative w-4 h-4 rounded-full border border-primary/50 flex items-center justify-center">
+                        <div className={`w-2 h-2 rounded-full bg-primary transition-transform duration-300 ${isGlobalPressed ? 'scale-150' : 'animate-pulse'}`} />
+                        <div className={`absolute inset-0 rounded-full border-t border-primary origin-center transition-transform duration-1000 ${isGlobalPressed ? 'rotate-180 opacity-100' : 'rotate-0 opacity-0'}`} />
+                    </div>
+                    <span className="text-xs font-bold tracking-[0.2em] text-primary uppercase whitespace-nowrap">
+                        {isGlobalPressed ? 'Revealing...' : 'Press & Hold'}
+                    </span>
                 </div>
             </div>
         </section>

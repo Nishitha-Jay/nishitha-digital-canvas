@@ -1,4 +1,3 @@
-import { Github, Linkedin } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -94,15 +93,6 @@ const Navigation = () => {
         </button>
       </div>
 
-      {/* Bottom Left Social / Tools */}
-      <div className="fixed bottom-6 left-6 md:bottom-8 md:left-8 z-50 hidden md:flex flex-col gap-4 text-muted-foreground">
-        <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">
-          <Github size={20} />
-        </a>
-        <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">
-          <Linkedin size={20} />
-        </a>
-      </div>
 
       {/* Theme Toggle (Top Left, scrolls away with document) */}
       <div className="absolute top-20 left-6 md:top-24 md:left-8 z-[60]">

@@ -63,6 +63,11 @@ export default {
 				'accordion-up': {
 					from: { height: 'var(--radix-accordion-content-height)' },
 					to: { height: '0' }
+				},
+				'load-dot': {
+					'0%, 20%': { opacity: '0', transform: 'translateY(2px)' },
+					'50%': { opacity: '1', transform: 'translateY(-2px)' },
+					'80%, 100%': { opacity: '0', transform: 'translateY(2px)' }
 				}
 			},
 			animation: {

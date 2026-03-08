@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,6 +11,7 @@ const Projects = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const navigate = useNavigate();
 
   // Global hold state for mobile (mirrors Core Skills touch behavior)
   const [isGlobalPressed, setIsGlobalPressed] = useState(false);
@@ -17,7 +19,7 @@ const Projects = () => {
   const projects = [
     { id: '01', title: 'CUSTOMER SURVEY PLATFORM', category: 'FULL-STACK DEVELOPMENT', description: 'Design & development of a full-stack web application for SMEs to collect and analyze customer feedback through an intuitive drag-and-drop survey builder with real-time analytics dashboard.' },
     { id: '02', title: 'E-COMMERCE ONLINE STORE', category: 'E-COMMERCE WEB DEVELOPMENT', description: 'End-to-end e-commerce solution featuring dynamic product catalogs, secure payment gateway integration, inventory management, and a conversion-optimized checkout flow built for scale.' },
-    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN', description: 'Crafted a visually striking portfolio experience with micro-interactions, scroll-driven animations, and responsive layouts — designed to leave a lasting impression on every visitor.' },
+    { id: '03', title: 'PORTFOLIO WEBSITE DESIGN', category: 'UI/UX DESIGN', description: 'Crafted a visually striking portfolio experience with micro-interactions, scroll-driven animations, and responsive layouts — designed to leave a lasting impression on every visitor. right now you are looking at it ;)' },
   ];
 
   useGSAP(() => {
@@ -153,7 +155,7 @@ const Projects = () => {
             return (
               <div
                 key={project.id}
-                className={`project-row group shutter-vertical flex items-center justify-between py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 border-b border-border cursor-pointer max-md:pointer-events-none ${isGlobalPressed ? 'shutter-active' : ''}`}
+                className={`project-row group shutter-vertical flex items-center justify-between py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 border-b border-border cursor-pointer touch-device-pointer-none ${isGlobalPressed ? 'shutter-active' : ''}`}
                 onClick={() => window.open('https://github.com', '_blank')}
               >
                 {/* Left Block: Index, Title & Description */}
@@ -197,12 +199,20 @@ const Projects = () => {
         {/* View All Button */}
         <div className="mt-20 flex justify-center">
           <button
-            className="flex items-center gap-4 text-xl md:text-2xl font-bold tracking-tighter hover:text-primary transition-colors uppercase group"
-            onClick={() => window.open('https://github.com', '_blank')}
+            className="shutter-vertical group relative flex items-center gap-5 px-10 py-5 border border-foreground/50 hover:border-transparent rounded-full text-lg md:text-xl font-bold tracking-tighter uppercase cursor-pointer transition-all duration-500 active:scale-[0.96]"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('page-transition', {
+                detail: { to: '/archive', label: 'Entering Archive' }
+              }));
+            }}
           >
-            VIEW FULL ARCHIVE
-            <span className="bg-foreground text-background group-hover:bg-primary rounded-full p-2 transition-colors">
-              <ArrowRight size={24} />
+            {/* Text — inverts on hover */}
+            <span className="relative z-[1] transition-colors duration-500 group-hover:text-background">
+              VIEW FULL ARCHIVE
+            </span>
+            {/* Arrow circle — inverts on hover */}
+            <span className="relative z-[1] flex items-center justify-center w-10 h-10 rounded-full bg-foreground text-background transition-all duration-500 group-hover:bg-background group-hover:text-primary group-hover:rotate-[-35deg] group-hover:scale-110">
+              <ArrowRight size={20} />
             </span>
           </button>
         </div>
@@ -211,10 +221,14 @@ const Projects = () => {
       {/* ── Mobile/Tablet "Press & Hold" Button ── */}
       <div
         id="projects-mobile-press-wrapper"
-        className="md:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
+        className="touch-device-only lg:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
       >
         <div
-          className="w-24 h-24 rounded-full bg-background border border-border flex items-center justify-center shadow-lg cursor-pointer"
+          className={`
+              press-indicator rounded-full border border-primary/30 bg-background/80 backdrop-blur-md
+              px-6 py-3 flex items-center gap-3 transition-colors duration-300 select-none cursor-pointer
+              ${isGlobalPressed ? 'bg-primary/20 border-primary/60' : ''}
+          `}
           onTouchStart={() => setIsGlobalPressed(true)}
           onTouchEnd={() => setIsGlobalPressed(false)}
           onMouseDown={() => setIsGlobalPressed(true)}
@@ -222,26 +236,13 @@ const Projects = () => {
           onMouseLeave={() => setIsGlobalPressed(false)}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {/* Rotating Circular Text SVG */}
-          <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-[spin_10s_linear_infinite]">
-            <path
-              id="circlePath2"
-              d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"
-              fill="transparent"
-            />
-            <text fontSize="12" fontWeight="bold" letterSpacing="2" className="fill-foreground">
-              <textPath href="#circlePath2" startOffset="0%">
-                PRESS • HOLD • PRESS • HOLD •
-              </textPath>
-            </text>
-          </svg>
-
-          {/* Center Icon */}
-          <div className={`w-10 h-10 rounded-full transition-colors duration-300 flex items-center justify-center ${isGlobalPressed ? 'bg-primary text-background' : 'bg-transparent text-primary'}`}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
-            </svg>
+          <div className="relative w-4 h-4 rounded-full border border-primary/50 flex items-center justify-center">
+            <div className={`w-2 h-2 rounded-full bg-primary transition-transform duration-300 ${isGlobalPressed ? 'scale-150' : 'animate-pulse'}`} />
+            <div className={`absolute inset-0 rounded-full border-t border-primary origin-center transition-transform duration-1000 ${isGlobalPressed ? 'rotate-180 opacity-100' : 'rotate-0 opacity-0'}`} />
           </div>
+          <span className="text-xs font-bold tracking-[0.2em] text-primary uppercase whitespace-nowrap">
+            {isGlobalPressed ? 'Revealing...' : 'Press & Hold'}
+          </span>
         </div>
       </div>
     </section>
