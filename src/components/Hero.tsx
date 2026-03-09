@@ -15,6 +15,13 @@ const Hero = () => {
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [startDecrypt, setStartDecrypt] = useState(false);
   const [isShineActive, setIsShineActive] = useState(false);
+  const [bgLoaded, setBgLoaded] = useState(false);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = '/images/hero-portrait.png';
+    img.onload = () => setBgLoaded(true);
+  }, []);
 
   useGSAP(() => {
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
