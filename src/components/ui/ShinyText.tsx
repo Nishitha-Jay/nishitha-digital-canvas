@@ -119,7 +119,7 @@ const ShinyText: React.FC<ShinyTextProps> = ({
     if (children && !text) {
         return (
             <div
-                className={`relative ${className}`}
+                className={`relative inline-block ${className}`}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
@@ -129,12 +129,12 @@ const ShinyText: React.FC<ShinyTextProps> = ({
                 {/* The sweeping shine overlay layer */}
                 {!disabled && (
                     <motion.div
-                        className="absolute inset-0 pointer-events-none z-10"
+                        className="absolute inset-x-[-10%] inset-y-[-20%] pointer-events-none mix-blend-color-dodge z-10"
                         style={{
-                            backgroundImage: `linear-gradient(${spread}deg, transparent 0%, transparent 40%, ${shineColor}40 50%, transparent 60%, transparent 100%)`,
+                            backgroundImage: `linear-gradient(${spread}deg, transparent 0%, transparent 45%, ${shineColor} 50%, transparent 55%, transparent 100%)`,
                             backgroundSize: '200% auto',
                             backgroundPosition,
-                            mixBlendMode: 'screen',
+                            opacity: 0.8 // slight tweak to make it look premium
                         }}
                     />
                 )}
