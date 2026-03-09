@@ -3,7 +3,7 @@ import DecryptedText from '@/components/ui/decrypted-text';
 import SplitText from '@/components/ui/SplitText';
 import ShinyText from '@/components/ui/ShinyText';
 import DigitalSerenity from '@/components/ui/digital-serenity-animated-landing-page';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
