@@ -3,7 +3,7 @@ import DecryptedText from '@/components/ui/decrypted-text';
 import SplitText from '@/components/ui/SplitText';
 import ShinyText from '@/components/ui/ShinyText';
 import DigitalSerenity from '@/components/ui/digital-serenity-animated-landing-page';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,13 +15,6 @@ const Hero = () => {
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [startDecrypt, setStartDecrypt] = useState(false);
   const [isShineActive, setIsShineActive] = useState(false);
-  const [bgLoaded, setBgLoaded] = useState(false);
-
-  useEffect(() => {
-    const img = new Image();
-    img.src = '/images/hero-portrait.png';
-    img.onload = () => setBgLoaded(true);
-  }, []);
 
   useGSAP(() => {
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
@@ -107,27 +100,8 @@ const Hero = () => {
   return (
     <div ref={container}>
       {/* First Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 md:px-20 pt-20 bg-background text-foreground overflow-hidden">
-        {/* Background Portrait Image */}
-        <div
-          className={`absolute inset-0 z-0 transition-all duration-[1.5s] ease-out ${
-            bgLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-110'
-          }`}
-        >
-          <div
-            className="absolute inset-0 bg-cover bg-top md:bg-center"
-            style={{
-              backgroundImage: `url('/images/hero-portrait.png')`,
-              backgroundPosition: 'center 20%',
-            }}
-          />
-          {/* Gradient overlays to blend with text */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/40" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-transparent to-background/60" />
-          {/* Mobile: stronger overlay to keep text readable, crop focus on person */}
-          <div className="absolute inset-0 md:hidden bg-background/30" />
-        </div>
-        <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center relative z-10">
+      <section className="relative min-h-screen flex items-center justify-center px-4 md:px-20 pt-20 bg-background text-foreground">
+        <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
           {/* Top Small Text */}
           <div className="hero-top-text mb-8 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-white">
             NISHITHA JAY
