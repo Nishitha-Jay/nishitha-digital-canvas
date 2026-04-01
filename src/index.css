@@ -102,6 +102,13 @@
   }
 }
 
+/* Light mode hero text enhancement — near-white fill with thin dark outline to pop off grey backgrounds */
+.light .hero-text-outlined {
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.25);
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.9) !important;
+  paint-order: stroke fill;
+}
+
 /* Hide mobile touch interactive elements on mouse-enabled desktop devices regardless of screen width */
 @media (pointer: fine) {
   .touch-device-only {

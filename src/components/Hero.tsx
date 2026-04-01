@@ -1,6 +1,5 @@
 import { ArrowDown } from 'lucide-react';
 import DecryptedText from '@/components/ui/decrypted-text';
-import SplitText from '@/components/ui/SplitText';
 import ShinyText from '@/components/ui/ShinyText';
 import DigitalSerenity from '@/components/ui/digital-serenity-animated-landing-page';
 import { useRef, useState } from 'react';
@@ -19,39 +18,38 @@ const Hero = () => {
   useGSAP(() => {
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
+    // Background Image Cinematic Reveal
+    tl.fromTo('.hero-bg',
+      { opacity: 0, scale: 1.1, filter: 'blur(20px)' },
+      { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 2.5, ease: 'power3.out' }
+    );
+
     // Animate the small top text
     tl.fromTo('.hero-top-text',
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 1, delay: 0.2 }
+      { opacity: 1, y: 0, duration: 1 },
+      '-=1.5' // Start overlapping with the background image reveal
     );
 
     // Stagger animate the first two words ("I", "Create,")
     tl.fromTo([wordRefs.current[0], wordRefs.current[1]],
       { y: '120%', opacity: 0, rotationX: -30 },
-      {
-        y: '0%',
-        opacity: 1,
-        rotationX: 0,
-        duration: 1.5,
-        stagger: 0.2,
-        ease: 'expo.out'
-      },
+      { y: '0%', opacity: 1, rotationX: 0, duration: 1.5, stagger: 0.2, ease: 'expo.out' },
       '-=0.6'
     );
 
-    // Stagger animate the last two words ("I", "Am...") delayed to wait for SplitText
-    tl.fromTo([wordRefs.current[2], wordRefs.current[3]],
+    // Animate "Therefore"
+    tl.fromTo(wordRefs.current[2],
       { y: '120%', opacity: 0, rotationX: -30 },
-      {
-        y: '0%',
-        opacity: 1,
-        rotationX: 0,
-        duration: 1.5,
-        stagger: 0.2,
-        ease: 'expo.out',
-        onComplete: () => setIsShineActive(true)
-      },
-      '+=0.8' // Wait 0.8s for the "Therefore" SplitText animation to finish its character stagger
+      { y: '0%', opacity: 1, rotationX: 0, duration: 1.5, ease: 'expo.out' },
+      '-=1.0'
+    );
+
+    // Stagger animate the last two words ("I", "Am...")
+    tl.fromTo([wordRefs.current[3], wordRefs.current[4]],
+      { y: '120%', opacity: 0, rotationX: -30 },
+      { y: '0%', opacity: 1, rotationX: 0, duration: 1.5, stagger: 0.2, ease: 'expo.out', onComplete: () => setIsShineActive(true) },
+      '-=1.0'
     );
 
     // Fade in the sub-headline
@@ -100,53 +98,65 @@ const Hero = () => {
   return (
     <div ref={container}>
       {/* First Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 md:px-20 pt-20 bg-background text-foreground">
-        <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
+      <section className="relative min-h-screen flex items-center justify-center px-4 md:px-20 pt-20 bg-background text-foreground overflow-hidden">
+
+        {/* Cinematic Background Image Layer */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src="/hero-bg.jpg"
+            alt="Hero Background"
+            className="hero-bg w-full h-full object-cover object-[40%_center] md:object-center opacity-0 dark:mix-blend-screen"
+          />
+          {/* Subtle gradient overlay to ensure text readability - reduced in both modes for maximum image visibility */}
+          <div className="absolute inset-0 bg-background/0 dark:bg-background/10 bg-gradient-to-t from-background/20 dark:from-background/60 via-transparent to-transparent dark:to-background/30"></div>
+        </div>
+
+        {/* Floating Content Layer */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
           {/* Top Small Text */}
-          <div className="hero-top-text mb-8 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-white">
+          <div className="hero-top-text mb-8 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-foreground">
             NISHITHA JAY
           </div>
 
-          {/* New Massive Typography Statement */}
-          <ShinyText
-            disabled={!isShineActive}
-            speed={3}
-            shineColor="#ffffff"
-            color="transparent"
-            spread={120}
-            className="w-full flex-col flex items-center"
-          >
-            <h1 className="text-[14vw] md:text-[10vw] font-black leading-[0.85] tracking-tighter uppercase mb-6 flex flex-col items-center" style={{ perspective: '1000px' }}>
-              <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
-                <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[0] = el} className="text-muted-foreground inline-block hover:text-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>I</span></div>
-                <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[1] = el} className="text-muted-foreground inline-block hover:text-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>Create,</span></div>
+          {/* Massive Typography Statement with cascading ShinyText */}
+          <h1 className="text-[14vw] md:text-[10vw] font-black leading-[0.85] tracking-tighter uppercase mb-6 flex flex-col items-center" style={{ perspective: '1000px' }}>
+            <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
+              <div className="overflow-hidden py-1">
+                <span ref={el => wordRefs.current[0] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                  <ShinyText text="I" disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0} className="hero-text-outlined hover:text-foreground transition-colors duration-500 cursor-default" />
+                </span>
               </div>
-              <div className="flex justify-center w-full py-2">
-                <SplitText
-                  text="Therefore"
-                  className="text-primary cursor-default"
-                  tag="span"
-                  delay={80}
-                  animationDelay={1.5}
-                  duration={1.25}
-                  ease="power4.out"
-                  splitType="chars"
-                  from={{ opacity: 0, y: 120, rotationX: -30 }}
-                  to={{ opacity: 1, y: 0, rotationX: 0 }}
-                  threshold={0.1}
-                  rootMargin="-100px"
-                  textAlign="center"
-                />
+              <div className="overflow-hidden py-1">
+                <span ref={el => wordRefs.current[1] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                  <ShinyText text="Create," disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0.1} className="hero-text-outlined hover:text-foreground transition-colors duration-500 cursor-default" />
+                </span>
               </div>
-              <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
-                <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[2] = el} className="text-foreground inline-block hover:text-muted-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>I</span></div>
-                <div className="overflow-hidden py-1"><span ref={el => wordRefs.current[3] = el} className="text-foreground inline-block hover:text-muted-foreground transition-colors duration-500 cursor-default" style={{ transformOrigin: 'bottom' }}>Am...</span></div>
+            </div>
+
+            <div className="flex justify-center w-full py-2">
+              <div className="overflow-hidden py-1">
+                <span ref={el => wordRefs.current[2] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                  <ShinyText text="Therefore" disabled={!isShineActive} color="hsl(var(--primary))" delay={0.2} speed={4} className="cursor-default" />
+                </span>
               </div>
-            </h1>
-          </ShinyText>
+            </div>
+
+            <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
+              <div className="overflow-hidden py-1">
+                <span ref={el => wordRefs.current[3] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                  <ShinyText text="I" disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0.3} className="hero-text-outlined hover:text-muted-foreground transition-colors duration-500 cursor-default" />
+                </span>
+              </div>
+              <div className="overflow-hidden py-1">
+                <span ref={el => wordRefs.current[4] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                  <ShinyText text="Am..." disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0.4} className="hero-text-outlined hover:text-muted-foreground transition-colors duration-500 cursor-default" />
+                </span>
+              </div>
+            </div>
+          </h1>
 
           {/* Sub-headline */}
-          <p className="hero-sub mt-8 md:mt-12 text-base md:text-xl font-semibold tracking-widest max-w-xl text-muted-foreground uppercase">
+          <p className="hero-sub mt-8 md:mt-12 text-base md:text-xl font-semibold tracking-widest max-w-xl uppercase">
             <DecryptedText
               text="CONTEMPORARY DESIGN ┃ TECHNOLOGIST ┃AMBCS(UK)"
               animateOn="custom"
@@ -155,8 +165,8 @@ const Hero = () => {
               maxIterations={10}
               sequential={true}
               revealDirection="start"
-              className="text-foreground"
-              encryptedClassName="text-foreground/30"
+              className="text-white dark:text-foreground"
+              encryptedClassName="text-white/30 dark:text-foreground/30"
             />
           </p>
 
@@ -164,7 +174,7 @@ const Hero = () => {
           <div className="mt-4 md:mt-24 mb-2 md:mb-12 w-full flex justify-center flex-grow items-end">
             <button
               onClick={scrollToNextSection}
-              className="hero-scroll hover:text-primary transition-colors animate-bounce focus:outline-none flex flex-col items-center gap-2 text-sm font-bold tracking-widest text-muted-foreground"
+              className="hero-scroll hover:text-white/80 dark:hover:text-primary transition-colors animate-bounce focus:outline-none flex flex-col items-center gap-2 text-sm font-bold tracking-widest text-white dark:text-muted-foreground"
             >
               <span>SCROLL</span>
               <ArrowDown size={20} />
