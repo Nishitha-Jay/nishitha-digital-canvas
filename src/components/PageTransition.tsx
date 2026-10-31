@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import UISoundManager from '@/lib/audio';
+
+gsap.registerPlugin(SplitText);
 
 const PageTransition = () => {
     const overlayRef = useRef<HTMLDivElement>(null);
@@ -10,7 +14,7 @@ const PageTransition = () => {
     const [isTransitioning, setIsTransitioning] = useState(false);
 
     useEffect(() => {
-        // Intializing overlay to be hidden offscreen at the bottom
+        // Initializing overlay to be hidden offscreen at the bottom
         gsap.set(overlayRef.current, { yPercent: 100 });
     }, []);
 
@@ -24,7 +28,10 @@ const PageTransition = () => {
 
             setIsTransitioning(true);
 
-            // We explicitly make the overlay block all mouse events so user can't click things mid-transition
+            // Play transition whoosh sound effect
+            UISoundManager.playTransition();
+
+            // Block all mouse events during transition
             gsap.set(overlayRef.current, { pointerEvents: "auto" });
 
             if (textRef.current && label) {
@@ -39,11 +46,10 @@ const PageTransition = () => {
                     // Wait briefly for React to mount the new page components
                     setTimeout(() => {
                         gsap.to(overlayRef.current, {
-                            yPercent: -100, // swoosh upwards
+                            yPercent: -100,
                             duration: 1.2,
                             ease: "power4.inOut",
                             onComplete: () => {
-                                // Return to bottom, hidden, pointer-events none ready for next time
                                 gsap.set(overlayRef.current, { yPercent: 100, pointerEvents: "none" });
                                 setIsTransitioning(false);
                             }
@@ -59,17 +65,39 @@ const PageTransition = () => {
                 ease: "power4.inOut"
             });
 
-            // Quick snappy text animation
+            // SplitText character cascade for the label
             if (textRef.current) {
                 tl.fromTo(textRef.current,
-                    { opacity: 0, y: 30 },
-                    { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
-                    "-=0.7" // start while covering the screen
+                    { autoAlpha: 0, scale: 0.95 },
+                    { autoAlpha: 1, scale: 1, duration: 0.3, ease: "power3.out" },
+                    "-=0.7"
                 );
-                tl.to(textRef.current,
-                    { opacity: 0, y: -30, duration: 0.4, ease: "power3.in" },
-                    "-=0.2" // disappear just before overlay finishes
-                );
+
+                // After the text is visible, split and animate individual chars
+                tl.add(() => {
+                    if (!textRef.current) return;
+                    const split = SplitText.create(textRef.current, { type: "chars" });
+                    gsap.fromTo(split.chars,
+                        { yPercent: 60, autoAlpha: 0 },
+                        {
+                            yPercent: 0,
+                            autoAlpha: 1,
+                            stagger: 0.03,
+                            duration: 0.5,
+                            ease: "back.out(2)",
+                            onComplete: () => {
+                                // Fade out text before overlay exits
+                                gsap.to(textRef.current, {
+                                    autoAlpha: 0,
+                                    yPercent: -20,
+                                    duration: 0.3,
+                                    ease: "power3.in",
+                                    onComplete: () => split.revert()
+                                });
+                            }
+                        }
+                    );
+                }, "-=0.5");
             }
         };
 
@@ -84,7 +112,7 @@ const PageTransition = () => {
         >
             <div
                 ref={textRef}
-                className="text-[8vw] md:text-[5vw] font-black uppercase tracking-[0.2em] text-primary-foreground opacity-0"
+                className="text-[8vw] md:text-[5vw] font-black uppercase tracking-[0.2em] text-primary-foreground invisible"
             >
                 Loading
             </div>

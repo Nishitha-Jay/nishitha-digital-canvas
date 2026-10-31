@@ -16,12 +16,12 @@ const About = () => {
         const mm = gsap.matchMedia();
         const words = gsap.utils.toArray('.about-word') as HTMLElement[];
 
-        // Text opacity scrub (All Devices)
+        // Text opacity scrub (All Devices) — smoother ease
         gsap.fromTo(
             words,
-            { opacity: 0.1 },
+            { autoAlpha: 0.1 },
             {
-                opacity: 1,
+                autoAlpha: 1,
                 stagger: 0.1,
                 scrollTrigger: {
                     trigger: containerRef.current,
@@ -32,7 +32,7 @@ const About = () => {
             }
         );
 
-        // Landscape/Desktop: parallax + slide-in reveal
+        // Landscape/Desktop: parallax + slide-in reveal with overshoot
         mm.add("(orientation: landscape) and (min-width: 768px)", () => {
             if (imageRef.current) {
                 gsap.fromTo(imageRef.current,
@@ -51,12 +51,13 @@ const About = () => {
             }
             if (imageContainerRef.current) {
                 gsap.fromTo(imageContainerRef.current,
-                    { opacity: 0, x: 100 },
+                    { autoAlpha: 0, xPercent: 8, scale: 0.95 },
                     {
-                        opacity: 1,
-                        x: 0,
+                        autoAlpha: 1,
+                        xPercent: 0,
+                        scale: 1,
                         duration: 1.5,
-                        ease: "power3.out",
+                        ease: "back.out(1.4)",
                         scrollTrigger: {
                             trigger: containerRef.current,
                             start: "top 60%",
@@ -70,9 +71,9 @@ const About = () => {
         // Portrait/Mobile/Tablet: image overlaid behind text, reveals as user scrolls past
         mm.add("(orientation: portrait), (max-width: 767px)", () => {
             if (imageContainerRef.current) {
-                gsap.set(imageContainerRef.current, { opacity: 0.3, scale: 0.95 });
+                gsap.set(imageContainerRef.current, { autoAlpha: 0.3, scale: 0.95 });
                 gsap.to(imageContainerRef.current, {
-                    opacity: 1,
+                    autoAlpha: 1,
                     scale: 1,
                     ease: "power2.out",
                     scrollTrigger: {
@@ -85,20 +86,28 @@ const About = () => {
             }
         });
 
+        // Reduced motion: skip parallax, just snap to final state
+        mm.add("(prefers-reduced-motion: reduce)", () => {
+            if (imageContainerRef.current) {
+                gsap.set(imageContainerRef.current, { autoAlpha: 1, scale: 1, xPercent: 0 });
+            }
+            words.forEach(w => gsap.set(w, { autoAlpha: 1 }));
+        });
+
         // Mobile Button Visibility on Scroll
         ScrollTrigger.create({
             trigger: containerRef.current,
-            start: "top 60%", // show when section enters mid-viewport
-            end: "bottom 30%", // hide when scrolling past
-            onEnter: () => gsap.to("#about-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-            onLeave: () => gsap.to("#about-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-            onEnterBack: () => gsap.to("#about-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-            onLeaveBack: () => gsap.to("#about-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
+            start: "top 60%",
+            end: "bottom 30%",
+            onEnter: () => gsap.to("#about-mobile-press-wrapper", { autoAlpha: 1, duration: 0.3 }),
+            onLeave: () => gsap.to("#about-mobile-press-wrapper", { autoAlpha: 0, duration: 0.3 }),
+            onEnterBack: () => gsap.to("#about-mobile-press-wrapper", { autoAlpha: 1, duration: 0.3 }),
+            onLeaveBack: () => gsap.to("#about-mobile-press-wrapper", { autoAlpha: 0, duration: 0.3 }),
         });
 
     }, { scope: containerRef });
 
-    const rawText = "I'm a selectively skilled contemporary designer with business background focused on producing high quality & visually captivating experiences.";
+    const rawText = "I'm a selectively skilled contemporary designer with business+Tech background focused on producing high quality & visually captivating experiences.";
 
     const renderWords = () => {
         return rawText.split(' ').map((word, index) => {
@@ -111,6 +120,7 @@ const About = () => {
                     key={index}
                     className={`about-word inline-block mr-[2vw] mb-2 md:mb-4 ${isHighlight ? 'text-primary' : 'text-foreground'
                         }`}
+                    style={{ visibility: 'hidden' }}
                 >
                     {word}
                 </span>
@@ -143,7 +153,7 @@ const About = () => {
                 <div className={`absolute inset-0 z-0 landscape:lg:relative landscape:lg:z-auto landscape:lg:w-[450px] landscape:xl:w-[550px] shrink-0 landscape:lg:ml-auto transition-opacity duration-500 ${isGlobalPressed ? 'opacity-100 !z-20' : ''}`}>
                     <div
                         ref={imageContainerRef}
-                        className={`w-full h-full landscape:lg:aspect-[3/4] landscape:lg:h-auto overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700 opacity-0 landscape:lg:opacity-80 ${isGlobalPressed ? '!opacity-100 !scale-100 !grayscale-0' : ''}`}
+                        className={`w-full h-full landscape:lg:aspect-[3/4] landscape:lg:h-auto overflow-hidden rounded-sm landscape:md:sticky landscape:md:top-24 landscape:md:opacity-80 landscape:md:hover:opacity-100 landscape:md:grayscale landscape:md:hover:grayscale-0 transition-all duration-700 invisible landscape:lg:opacity-80 ${isGlobalPressed ? '!opacity-100 !scale-100 !grayscale-0' : ''}`}
                     >
                         <img
                             ref={imageRef}
@@ -158,7 +168,7 @@ const About = () => {
             {/* ── Mobile/Tablet "Press & Hold" Button ── */}
             <div
                 id="about-mobile-press-wrapper"
-                className="touch-device-only lg:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95 duration-500"
+                className="touch-device-only lg:hidden invisible fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95 duration-500"
             >
                 <div
                     className={`

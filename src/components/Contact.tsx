@@ -37,117 +37,126 @@ const Contact = () => {
   };
 
   useGSAP(() => {
-    // === 1. Heading letter-by-letter scroll reveal ===
-    const headerChars = gsap.utils.toArray<HTMLSpanElement>('.contact-char');
-    gsap.fromTo(headerChars,
-      { opacity: 0, y: 60, scale: 0.8, filter: 'blur(12px)' },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
-        stagger: 0.04,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 85%',
-          end: 'top 35%',
-          scrub: 1,
-        }
-      }
-    );
+    const mm = gsap.matchMedia();
 
-    // === 2. Subtitle fade + slide ===
-    if (subtitleRef.current) {
-      gsap.fromTo(subtitleRef.current,
-        { opacity: 0, y: 40, filter: 'blur(8px)' },
-        {
-          opacity: 1,
-          y: 0,
-          filter: 'blur(0px)',
-          duration: 1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: subtitleRef.current,
-            start: 'top 90%',
-            toggleActions: 'play none none reverse',
+    mm.add(
+      {
+        full: "(prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { reduced } = context.conditions!;
+
+        // === 1. Heading letter-by-letter scroll reveal — no blur, transform-only ===
+        const headerChars = gsap.utils.toArray<HTMLSpanElement>('.contact-char');
+        gsap.fromTo(headerChars,
+          { autoAlpha: 0, yPercent: 80, scale: 0.8 },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            scale: 1,
+            stagger: 0.04,
+            duration: reduced ? 0 : undefined,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 85%',
+              end: 'top 35%',
+              scrub: reduced ? false : 1,
+            }
           }
-        }
-      );
-    }
+        );
 
-    // === 3. Book Call button slide-in ===
-    gsap.fromTo('.contact-book-btn',
-      { opacity: 0, x: -60, filter: 'blur(6px)' },
-      {
-        opacity: 1,
-        x: 0,
-        filter: 'blur(0px)',
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.contact-book-btn',
-          start: 'top 90%',
-          toggleActions: 'play none none reverse',
+        // === 2. Subtitle slide up with overshoot ===
+        if (subtitleRef.current) {
+          gsap.fromTo(subtitleRef.current,
+            { autoAlpha: 0, yPercent: 25 },
+            {
+              autoAlpha: 1,
+              yPercent: 0,
+              duration: reduced ? 0 : 1,
+              ease: 'back.out(1.4)',
+              scrollTrigger: {
+                trigger: subtitleRef.current,
+                start: 'top 90%',
+                toggleActions: 'play none none reverse',
+              }
+            }
+          );
         }
-      }
-    );
 
-    // === 4. Form card reveal (scale up + fade) ===
-    if (formCardRef.current) {
-      gsap.fromTo(formCardRef.current,
-        { opacity: 0, y: 80, scale: 0.95, filter: 'blur(10px)' },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          filter: 'blur(0px)',
-          duration: 1.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: formCardRef.current,
-            start: 'top 90%',
-            toggleActions: 'play none none reverse',
+        // === 3. Book Call button slide-in ===
+        gsap.fromTo('.contact-book-btn',
+          { autoAlpha: 0, xPercent: -8, scale: 0.95 },
+          {
+            autoAlpha: 1,
+            xPercent: 0,
+            scale: 1,
+            duration: reduced ? 0 : 0.8,
+            ease: 'back.out(1.7)',
+            scrollTrigger: {
+              trigger: '.contact-book-btn',
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
+            }
           }
-        }
-      );
-    }
+        );
 
-    // === 5. Form input rows staggered reveal ===
-    const formRows = gsap.utils.toArray<HTMLElement>('.contact-form-row');
-    gsap.fromTo(formRows,
-      { opacity: 0, x: 40, filter: 'blur(6px)' },
-      {
-        opacity: 1,
-        x: 0,
-        filter: 'blur(0px)',
-        stagger: 0.12,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: formCardRef.current,
-          start: 'top 75%',
-          toggleActions: 'play none none reverse',
+        // === 4. Form card — 3D perspective tilt entrance ===
+        if (formCardRef.current) {
+          gsap.fromTo(formCardRef.current,
+            { autoAlpha: 0, yPercent: 8, scale: 0.95, rotationX: 5 },
+            {
+              autoAlpha: 1,
+              yPercent: 0,
+              scale: 1,
+              rotationX: 0,
+              duration: reduced ? 0 : 1.2,
+              ease: 'back.out(1.4)',
+              scrollTrigger: {
+                trigger: formCardRef.current,
+                start: 'top 90%',
+                toggleActions: 'play none none reverse',
+              }
+            }
+          );
         }
+
+        // === 5. Form input rows staggered reveal — back.out cascade ===
+        const formRows = gsap.utils.toArray<HTMLElement>('.contact-form-row');
+        gsap.fromTo(formRows,
+          { autoAlpha: 0, xPercent: 5 },
+          {
+            autoAlpha: 1,
+            xPercent: 0,
+            stagger: { each: 0.12, from: "start" },
+            duration: reduced ? 0 : 0.8,
+            ease: 'back.out(1.7)',
+            scrollTrigger: {
+              trigger: formCardRef.current,
+              start: 'top 75%',
+              toggleActions: 'play none none reverse',
+            }
+          }
+        );
+
+        // === 6. Submit button — elastic bounce-in ===
+        gsap.fromTo('.contact-submit-btn',
+          { autoAlpha: 0, yPercent: 30, scale: 0.9 },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            scale: 1,
+            duration: reduced ? 0 : 0.9,
+            ease: 'elastic.out(1, 0.4)',
+            scrollTrigger: {
+              trigger: '.contact-submit-btn',
+              start: 'top 95%',
+              toggleActions: 'play none none reverse',
+            }
+          }
+        );
       }
     );
-
-    // === 6. Submit button bounce-in ===
-    gsap.fromTo('.contact-submit-btn',
-      { opacity: 0, y: 30, scale: 0.9 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.7,
-        ease: 'back.out(1.7)',
-        scrollTrigger: {
-          trigger: '.contact-submit-btn',
-          start: 'top 95%',
-          toggleActions: 'play none none reverse',
-        }
-      }
-    );
-
   }, { scope: sectionRef });
 
   // Split text into animated characters
@@ -155,7 +164,7 @@ const Contact = () => {
     text.split('').map((char, i) => (
       <span
         key={`${prefix}-${i}`}
-        className="contact-char inline-block will-change-[opacity,transform,filter]"
+        className="contact-char inline-block invisible will-change-transform"
         style={{ perspective: '600px' }}
       >
         {char === ' ' ? '\u00A0' : char}
@@ -186,7 +195,7 @@ const Contact = () => {
 
           <p
             ref={subtitleRef}
-            className="text-lg md:text-xl font-medium tracking-widest text-muted-foreground uppercase mt-8 mb-16 max-w-xl will-change-[opacity,transform,filter]"
+            className="text-lg md:text-xl font-medium tracking-widest text-muted-foreground uppercase mt-8 mb-16 max-w-xl invisible will-change-transform"
           >
             Currently open for new opportunities. Let's build something exceptional together.
           </p>
@@ -196,7 +205,7 @@ const Contact = () => {
             href="https://calendly.com"
             target="_blank"
             rel="noreferrer"
-            className="contact-book-btn shutter-vertical group relative overflow-hidden flex items-center gap-6 w-fit py-5 px-10 border border-foreground/50 hover:border-transparent rounded-full font-black tracking-tighter text-xl md:text-2xl uppercase cursor-pointer transition-all duration-500 active:scale-[0.96] will-change-[opacity,transform,filter]"
+            className="contact-book-btn shutter-vertical group relative overflow-hidden flex items-center gap-6 w-fit py-5 px-10 border border-foreground/50 hover:border-transparent rounded-full font-black tracking-tighter text-xl md:text-2xl uppercase cursor-pointer transition-all duration-500 active:scale-[0.96] invisible will-change-transform"
           >
             <span className="relative z-[1] transition-colors duration-500 group-hover:text-background">
               BOOK A CALL
@@ -210,16 +219,17 @@ const Contact = () => {
         {/* ── Right Column: Interactive Form ── */}
         <div
           ref={formCardRef}
-          className="flex flex-col w-full bg-foreground/[0.06] p-8 md:p-12 rounded-3xl border border-foreground/15 backdrop-blur-md shadow-[0_8px_60px_-12px_rgba(var(--primary-rgb,120,120,255),0.15)] will-change-[opacity,transform,filter]"
+          className="flex flex-col w-full bg-foreground/[0.06] p-8 md:p-12 rounded-3xl border border-foreground/15 backdrop-blur-md shadow-[0_8px_60px_-12px_rgba(var(--primary-rgb,120,120,255),0.15)] invisible will-change-transform"
+          style={{ perspective: '800px' }}
         >
-          <h3 className="contact-form-row text-2xl font-black uppercase tracking-widest mb-10 text-foreground">
+          <h3 className="contact-form-row text-2xl font-black uppercase tracking-widest mb-10 text-foreground invisible">
             Leave a message
           </h3>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-8 w-full">
 
             {/* Name Input */}
-            <div className="contact-form-row relative group w-full">
+            <div className="contact-form-row relative group w-full invisible">
               <input
                 type="text"
                 id="contact-name"
@@ -241,7 +251,7 @@ const Contact = () => {
             </div>
 
             {/* Email Input */}
-            <div className="contact-form-row relative group w-full">
+            <div className="contact-form-row relative group w-full invisible">
               <input
                 type="email"
                 id="contact-email"
@@ -262,7 +272,7 @@ const Contact = () => {
             </div>
 
             {/* Company Input Optional */}
-            <div className="contact-form-row relative group w-full">
+            <div className="contact-form-row relative group w-full invisible">
               <input
                 type="text"
                 id="contact-company"
@@ -282,7 +292,7 @@ const Contact = () => {
             </div>
 
             {/* Message Textarea */}
-            <div className="contact-form-row relative group w-full mt-4">
+            <div className="contact-form-row relative group w-full mt-4 invisible">
               <textarea
                 id="contact-message"
                 name="message"
@@ -305,7 +315,7 @@ const Contact = () => {
             {/* Submit Button — shutter style */}
             <button
               type="submit"
-              className="contact-submit-btn shutter-vertical group relative overflow-hidden mt-6 flex justify-center items-center gap-4 py-5 px-8 border border-foreground/50 hover:border-transparent rounded-full font-black tracking-widest uppercase text-lg md:text-xl cursor-pointer transition-all duration-500 active:scale-[0.96] w-full"
+              className="contact-submit-btn shutter-vertical group relative overflow-hidden mt-6 flex justify-center items-center gap-4 py-5 px-8 border border-foreground/50 hover:border-transparent rounded-full font-black tracking-widest uppercase text-lg md:text-xl cursor-pointer transition-all duration-500 active:scale-[0.96] w-full invisible"
             >
               <span className="relative z-[1] transition-colors duration-500 group-hover:text-background">
                 Send Message

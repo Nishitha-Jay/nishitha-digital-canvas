@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -73,6 +72,9 @@
   body {
     @apply bg-background text-foreground font-sans selection:bg-primary/20 selection:text-primary;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   html {
@@ -169,6 +171,57 @@
   z-index: 1;
 }
 
+/* ── Pill Buttons Animated Running Coral Gradient Border ── */
+/* A bright coral hotspot sweeps continuously along the border on top of
+   the existing static foreground/50 border. */
+@keyframes border-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 400% 50%;
+  }
+}
+
+.shutter-vertical.rounded-full {
+  position: relative;
+  box-shadow: 0 0 18px -5px rgba(255, 80, 49, 0.12);
+  transition: box-shadow 0.5s ease;
+}
+
+.shutter-vertical.rounded-full::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  padding: 2px;
+  background: linear-gradient(60deg,
+      transparent, transparent,
+      #FF5031, #FF5031,
+      transparent, transparent,
+      transparent);
+  background-size: 400% 100%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: border-flow 8s linear infinite;
+  transition: opacity 0.5s ease;
+  z-index: 1;
+}
+
+/* Hide gradient border on hover to blend with the solid brand coral shutter fill */
+.shutter-vertical.rounded-full:hover::after,
+.shutter-vertical.rounded-full.shutter-active::after {
+  opacity: 0;
+}
+
+.shutter-vertical.rounded-full:hover,
+.shutter-vertical.rounded-full.shutter-active {
+  box-shadow: none;
+}
+
 /* Variant for footer links — no overflow clipping on parent, clips ::before instead */
 .shutter-vertical-open {
   position: relative;
@@ -219,4 +272,104 @@
   to {
     transform: translateX(-50%);
   }
+}
+
+/* ── Custom Interactive Cursor CSS ── */
+@media (pointer: fine) {
+
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active select,
+  body.custom-cursor-active input,
+  body.custom-cursor-active textarea,
+  body.custom-cursor-active [role="button"],
+  body.custom-cursor-active .interactive-hover {
+    cursor: none !important;
+  }
+
+  /* When hovering over coral elements, restore the user's native OS default cursor on all elements */
+  body.cursor-on-coral-active,
+  body.cursor-on-coral-active * {
+    cursor: default !important;
+  }
+
+  /* Inputs and textareas should show the native text selection I-beam */
+  body.cursor-on-coral-active input,
+  body.cursor-on-coral-active textarea {
+    cursor: text !important;
+  }
+
+  /* Any link, button, or clickable element and its children MUST show the finger pointer */
+  body.cursor-on-coral-active a,
+  body.cursor-on-coral-active a *,
+  body.cursor-on-coral-active button,
+  body.cursor-on-coral-active button *,
+  body.cursor-on-coral-active [role="button"],
+  body.cursor-on-coral-active [role="button"] *,
+  body.cursor-on-coral-active .cursor-pointer,
+  body.cursor-on-coral-active .cursor-pointer *,
+  body.cursor-on-coral-active .interactive-hover,
+  body.cursor-on-coral-active .interactive-hover *,
+  body.cursor-on-coral-active .shutter-vertical,
+  body.cursor-on-coral-active .shutter-vertical *,
+  body.cursor-on-coral-active .shutter-vertical-open,
+  body.cursor-on-coral-active .shutter-vertical-open * {
+    cursor: pointer !important;
+  }
+
+  body.cursor-on-coral-active .cursor-default,
+  body.cursor-on-coral-active .cursor-default * {
+    cursor: default !important;
+  }
+}
+
+.cursor-main {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 100000;
+  box-shadow: 0 0 10px hsl(9, 100%, 60%);
+  transition: opacity 0.12s ease;
+}
+
+.cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transition: opacity 0.12s ease;
+}
+
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsla(9, 100%, 60%, 0.35) 0%, hsla(9, 100%, 60%, 0) 70%);
+  pointer-events: none;
+  z-index: 99998;
+  filter: blur(2px);
+  transition: opacity 0.12s ease;
+}
+
+/* Hide "Built with Spline" watermark badge */
+a[href*="spline.design"],
+#spline-logo,
+div[style*="absolute"]>a[href*="spline"],
+spline-viewer::part(logo) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
 }

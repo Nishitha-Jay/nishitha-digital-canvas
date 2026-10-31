@@ -1,9 +1,10 @@
 import { useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, useGSAP);
 
 interface SocialLinkProps {
     label: string;
@@ -49,14 +50,12 @@ const SignatureReveal = () => {
 
     useGSAP(() => {
         if (!pathRef.current) return;
-        const length = pathRef.current.getTotalLength();
 
-        // Start perfectly hidden
-        gsap.set(pathRef.current, { strokeDasharray: length, strokeDashoffset: length });
+        // DrawSVGPlugin: start hidden, reveal stroke on scroll
+        gsap.set(pathRef.current, { drawSVG: "0%" });
 
-        // Draw the scribble mask
         gsap.to(pathRef.current, {
-            strokeDashoffset: 0,
+            drawSVG: "100%",
             duration: 2.5,
             ease: "power2.inOut",
             scrollTrigger: {
@@ -120,34 +119,53 @@ const Footer = () => {
     }, []);
 
     useGSAP(() => {
-        // Stagger in footer content on scroll
-        const items = gsap.utils.toArray<HTMLElement>('.footer-reveal');
-        gsap.fromTo(items,
-            { opacity: 0, y: 40 },
+        const mm = gsap.matchMedia();
+
+        mm.add(
             {
-                opacity: 1,
-                y: 0,
-                stagger: 0.08,
-                duration: 0.8,
-                ease: "power3.out",
-                scrollTrigger: {
-                    trigger: footerRef.current,
+                full: "(prefers-reduced-motion: no-preference)",
+                reduced: "(prefers-reduced-motion: reduce)",
+            },
+            (context) => {
+                const { reduced } = context.conditions!;
+
+                // Footer reveals — ScrollTrigger.batch() for satisfying stagger
+                gsap.set('.footer-reveal', { autoAlpha: 0, yPercent: 20 });
+
+                ScrollTrigger.batch('.footer-reveal', {
+                    onEnter: (elements) => {
+                        gsap.to(elements, {
+                            autoAlpha: 1,
+                            yPercent: 0,
+                            stagger: 0.08,
+                            duration: reduced ? 0 : 0.8,
+                            ease: "back.out(1.7)",
+                            overwrite: true,
+                        });
+                    },
+                    onLeaveBack: (elements) => {
+                        gsap.to(elements, {
+                            autoAlpha: 0,
+                            yPercent: 20,
+                            duration: reduced ? 0 : 0.4,
+                            overwrite: true,
+                        });
+                    },
                     start: "top 85%",
-                    toggleActions: "play none none reverse",
-                }
+                });
+
+                // Mobile Press Button Visibility
+                ScrollTrigger.create({
+                    trigger: footerRef.current,
+                    start: "top 70%",
+                    end: "bottom bottom",
+                    onEnter: () => gsap.to("#footer-mobile-press", { autoAlpha: 1, duration: 0.3 }),
+                    onLeave: () => gsap.to("#footer-mobile-press", { autoAlpha: 0, duration: 0.3 }),
+                    onEnterBack: () => gsap.to("#footer-mobile-press", { autoAlpha: 1, duration: 0.3 }),
+                    onLeaveBack: () => gsap.to("#footer-mobile-press", { autoAlpha: 0, duration: 0.3 }),
+                });
             }
         );
-
-        // Mobile Press Button Visibility Scrub
-        ScrollTrigger.create({
-            trigger: footerRef.current,
-            start: "top 70%",
-            end: "bottom bottom",
-            onEnter: () => gsap.to("#footer-mobile-press", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-            onLeave: () => gsap.to("#footer-mobile-press", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-            onEnterBack: () => gsap.to("#footer-mobile-press", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-            onLeaveBack: () => gsap.to("#footer-mobile-press", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-        });
     }, { scope: footerRef });
 
     return (
@@ -160,7 +178,7 @@ const Footer = () => {
             onPointerCancel={() => setIsPointerDown(false)}
         >
             {/* Mobile Press & Hold Indicator */}
-            <div id="footer-mobile-press" className="touch-device-only fixed bottom-8 left-1/2 -translate-x-1/2 z-50 md:hidden opacity-0 pointer-events-none">
+            <div id="footer-mobile-press" className="touch-device-only fixed bottom-8 left-1/2 -translate-x-1/2 z-50 md:hidden invisible">
                 <div className={`
                     press-indicator rounded-full border border-primary/30 bg-background/80 backdrop-blur-md
                     px-6 py-3 flex items-center gap-3 transition-colors duration-300
@@ -176,28 +194,28 @@ const Footer = () => {
                 </div>
             </div>
             {/* CONNECT kicker label */}
-            <div className="footer-reveal mb-10 md:mb-14 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-muted-foreground">
+            <div className="footer-reveal mb-10 md:mb-14 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-muted-foreground invisible">
                 C O N N E C T
             </div>
 
             {/* Main grid: 2 link columns + contact info */}
             <div className="flex flex-col md:flex-row gap-10 md:gap-0 justify-between">
                 {/* Column 1 */}
-                <div className="flex flex-col gap-2 footer-reveal">
+                <div className="flex flex-col gap-2 footer-reveal invisible">
                     <SocialLink label="WhatsApp" funnyLabel="Ping me 💬" href="https://wa.me/" isGlobalPressed={isGlobalPressed} />
                     <SocialLink label="Github" funnyLabel="Steal my code 👨‍💻" href="https://github.com" isGlobalPressed={isGlobalPressed} />
                     <SocialLink label="Linkedin" funnyLabel="Serious me 🤵" href="https://linkedin.com" isGlobalPressed={isGlobalPressed} />
                 </div>
 
                 {/* Column 2 */}
-                <div className="flex flex-col gap-2 footer-reveal">
+                <div className="flex flex-col gap-2 footer-reveal invisible">
                     <SocialLink label="Instagram" funnyLabel="Not tiktok" href="https://instagram.com" isGlobalPressed={isGlobalPressed} />
                     <SocialLink label="Facebook" funnyLabel="Probably sharing memes 👴" href="https://facebook.com" isGlobalPressed={isGlobalPressed} />
                     <SocialLink label="Telegram" funnyLabel="Secret me 🕵️" href="https://t.me/" isGlobalPressed={isGlobalPressed} />
                 </div>
 
                 {/* Contact Info */}
-                <div className="flex flex-col gap-8 footer-reveal md:text-right md:items-end">
+                <div className="flex flex-col gap-8 footer-reveal invisible md:text-right md:items-end">
                     <div>
                         <p className="text-xs md:text-sm font-bold tracking-[0.2em] uppercase text-foreground mb-1">
                             Email
@@ -238,7 +256,7 @@ const Footer = () => {
             </div>
 
             {/* Bottom bar */}
-            <div className="footer-reveal mt-16 md:mt-24 pt-6 border-t border-border flex flex-col gap-8 md:gap-10">
+            <div className="footer-reveal invisible mt-16 md:mt-24 pt-6 border-t border-border flex flex-col gap-8 md:gap-10">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground/60 tracking-widest uppercase pointer-events-none">
                     <p>© {new Date().getFullYear()} Nishitha Jayawardana</p>
                     <div className="flex items-center gap-3">
@@ -247,7 +265,7 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="text-[10px] md:text-xs text-muted-foreground/30 tracking-widest uppercase leading-loose md:leading-relaxed text-center md:text-left max-w-5xl mx-auto pb-4">
+                <div className="footer-credits text-[10px] md:text-xs text-muted-foreground/30 tracking-widest uppercase leading-loose md:leading-relaxed text-center md:text-left max-w-5xl mx-auto pb-4">
                     <span className="pointer-events-none">
                         Inspired by{' '}
                     </span>

@@ -16,76 +16,127 @@ const Hero = () => {
   const [isShineActive, setIsShineActive] = useState(false);
 
   useGSAP(() => {
-    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+    // ── Respect reduced-motion preference ──
+    const mm = gsap.matchMedia();
 
-    // Background Image Cinematic Reveal
-    tl.fromTo('.hero-bg',
-      { opacity: 0, scale: 1.1, filter: 'blur(20px)' },
-      { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 2.5, ease: 'power3.out' }
-    );
-
-    // Animate the small top text
-    tl.fromTo('.hero-top-text',
-      { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 1 },
-      '-=1.5' // Start overlapping with the background image reveal
-    );
-
-    // Stagger animate the first two words ("I", "Create,")
-    tl.fromTo([wordRefs.current[0], wordRefs.current[1]],
-      { y: '120%', opacity: 0, rotationX: -30 },
-      { y: '0%', opacity: 1, rotationX: 0, duration: 1.5, stagger: 0.2, ease: 'expo.out' },
-      '-=0.6'
-    );
-
-    // Animate "Therefore"
-    tl.fromTo(wordRefs.current[2],
-      { y: '120%', opacity: 0, rotationX: -30 },
-      { y: '0%', opacity: 1, rotationX: 0, duration: 1.5, ease: 'expo.out' },
-      '-=1.0'
-    );
-
-    // Stagger animate the last two words ("I", "Am...")
-    tl.fromTo([wordRefs.current[3], wordRefs.current[4]],
-      { y: '120%', opacity: 0, rotationX: -30 },
-      { y: '0%', opacity: 1, rotationX: 0, duration: 1.5, stagger: 0.2, ease: 'expo.out', onComplete: () => setIsShineActive(true) },
-      '-=1.0'
-    );
-
-    // Fade in the sub-headline
-    tl.fromTo('.hero-sub',
-      { opacity: 0, y: 30 },
+    mm.add(
       {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        onStart: () => setStartDecrypt(true)
+        full: "(prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
       },
-      '-=0.6'
-    );
+      (context) => {
+        const { reduced } = context.conditions!;
 
-    // Fade in the scroll indicator
-    tl.fromTo('.hero-scroll',
-      { opacity: 0 },
-      { opacity: 1, duration: 1 },
-      '-=0.5'
-    );
+        const tl = gsap.timeline({
+          defaults: {
+            ease: 'power4.out',
+            duration: reduced ? 0 : undefined,
+          },
+        });
 
-    // Fade and scale in "Building Digital Experiences" on scroll
-    const serenityWords = gsap.utils.toArray('.serenity-word') as HTMLElement[];
-    gsap.fromTo(serenityWords,
-      { opacity: 0, y: 50, scale: 0.9, filter: 'blur(10px)' },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: '.digital-serenity-wrap',
-          start: 'top 90%',
-          end: 'top 50%',
-          scrub: 0.5,
+        // ── Background Image Cinematic Reveal ──
+        tl.fromTo('.hero-bg',
+          { autoAlpha: 0, scale: 1.15 },
+          {
+            autoAlpha: 1,
+            scale: 1,
+            duration: reduced ? 0 : 2.8,
+            ease: 'expo.out',
+          }
+        );
+
+        // ── Top kicker text ──
+        tl.fromTo('.hero-top-text',
+          { autoAlpha: 0, yPercent: 30 },
+          { autoAlpha: 1, yPercent: 0, duration: reduced ? 0 : 1 },
+          '<1.0' // start 1s after bg begins
+        );
+
+        // ── Word cascade: "I Create," — elastic spring arrival ──
+        tl.fromTo([wordRefs.current[0], wordRefs.current[1]],
+          { yPercent: 120, autoAlpha: 0, rotationX: -40 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            rotationX: 0,
+            duration: reduced ? 0 : 1.6,
+            stagger: 0.15,
+            ease: 'elastic.out(1, 0.5)',
+          },
+          '<0.3'
+        );
+
+        // ── "Therefore" — snappy entrance ──
+        tl.fromTo(wordRefs.current[2],
+          { yPercent: 120, autoAlpha: 0, rotationX: -40 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            rotationX: 0,
+            duration: reduced ? 0 : 1.6,
+            ease: 'elastic.out(1, 0.5)',
+          },
+          '<0.2'
+        );
+
+        // ── "I Am..." — final word cascade ──
+        tl.fromTo([wordRefs.current[3], wordRefs.current[4]],
+          { yPercent: 120, autoAlpha: 0, rotationX: -40 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            rotationX: 0,
+            duration: reduced ? 0 : 1.6,
+            stagger: 0.15,
+            ease: 'elastic.out(1, 0.5)',
+            onComplete: () => setIsShineActive(true),
+          },
+          '<0.2'
+        );
+
+        // ── Sub-headline decrypt trigger ──
+        tl.fromTo('.hero-sub',
+          { autoAlpha: 0, yPercent: 20 },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            duration: reduced ? 0 : 1,
+            ease: 'back.out(1.4)',
+            onStart: () => setStartDecrypt(true),
+          },
+          '<0.4'
+        );
+
+        // ── Scroll indicator with a subtle bounce ──
+        tl.fromTo('.hero-scroll',
+          { autoAlpha: 0, yPercent: 20 },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            duration: reduced ? 0 : 0.8,
+            ease: 'back.out(2)',
+          },
+          '<0.3'
+        );
+
+        // ── "Building Digital Experiences" scroll reveal ──
+        if (!reduced) {
+          const serenityWords = gsap.utils.toArray('.serenity-word') as HTMLElement[];
+          gsap.fromTo(serenityWords,
+            { autoAlpha: 0, yPercent: 30, scale: 0.92 },
+            {
+              autoAlpha: 1,
+              yPercent: 0,
+              scale: 1,
+              stagger: 0.08,
+              scrollTrigger: {
+                trigger: '.digital-serenity-wrap',
+                start: 'top 90%',
+                end: 'top 50%',
+                scrub: 0.5,
+              }
+            }
+          );
         }
       }
     );
@@ -105,7 +156,7 @@ const Hero = () => {
           <img
             src="/hero-bg.jpg"
             alt="Hero Background"
-            className="hero-bg w-full h-full object-cover object-[40%_center] md:object-center opacity-0 dark:mix-blend-screen"
+            className="hero-bg w-full h-full object-cover object-[40%_center] md:object-center invisible dark:mix-blend-screen"
           />
           {/* Subtle gradient overlay to ensure text readability - reduced in both modes for maximum image visibility */}
           <div className="absolute inset-0 bg-background/0 dark:bg-background/10 bg-gradient-to-t from-background/20 dark:from-background/60 via-transparent to-transparent dark:to-background/30"></div>
@@ -114,7 +165,7 @@ const Hero = () => {
         {/* Floating Content Layer */}
         <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
           {/* Top Small Text */}
-          <div className="hero-top-text mb-8 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-foreground">
+          <div className="hero-top-text invisible mb-8 text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-foreground">
             NISHITHA JAY
           </div>
 
@@ -122,12 +173,12 @@ const Hero = () => {
           <h1 className="text-[14vw] md:text-[10vw] font-black leading-[0.85] tracking-tighter uppercase mb-6 flex flex-col items-center" style={{ perspective: '1000px' }}>
             <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
               <div className="overflow-hidden py-1">
-                <span ref={el => wordRefs.current[0] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                <span ref={el => wordRefs.current[0] = el} className="inline-block invisible" style={{ transformOrigin: 'bottom' }}>
                   <ShinyText text="I" disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0} className="hero-text-outlined hover:text-foreground transition-colors duration-500 cursor-default" />
                 </span>
               </div>
               <div className="overflow-hidden py-1">
-                <span ref={el => wordRefs.current[1] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                <span ref={el => wordRefs.current[1] = el} className="inline-block invisible" style={{ transformOrigin: 'bottom' }}>
                   <ShinyText text="Create," disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0.1} className="hero-text-outlined hover:text-foreground transition-colors duration-500 cursor-default" />
                 </span>
               </div>
@@ -135,7 +186,7 @@ const Hero = () => {
 
             <div className="flex justify-center w-full py-2">
               <div className="overflow-hidden py-1">
-                <span ref={el => wordRefs.current[2] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                <span ref={el => wordRefs.current[2] = el} data-coral="true" className="inline-block invisible text-primary" style={{ transformOrigin: 'bottom' }}>
                   <ShinyText text="Therefore" disabled={!isShineActive} color="hsl(var(--primary))" delay={0.2} speed={4} className="cursor-default" />
                 </span>
               </div>
@@ -143,12 +194,12 @@ const Hero = () => {
 
             <div className="flex justify-center flex-wrap gap-x-[3vw] gap-y-2">
               <div className="overflow-hidden py-1">
-                <span ref={el => wordRefs.current[3] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                <span ref={el => wordRefs.current[3] = el} className="inline-block invisible" style={{ transformOrigin: 'bottom' }}>
                   <ShinyText text="I" disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0.3} className="hero-text-outlined hover:text-muted-foreground transition-colors duration-500 cursor-default" />
                 </span>
               </div>
               <div className="overflow-hidden py-1">
-                <span ref={el => wordRefs.current[4] = el} className="inline-block" style={{ transformOrigin: 'bottom' }}>
+                <span ref={el => wordRefs.current[4] = el} className="inline-block invisible" style={{ transformOrigin: 'bottom' }}>
                   <ShinyText text="Am..." disabled={!isShineActive} color="hsl(var(--muted-foreground))" delay={0.4} className="hero-text-outlined hover:text-muted-foreground transition-colors duration-500 cursor-default" />
                 </span>
               </div>
@@ -156,7 +207,7 @@ const Hero = () => {
           </h1>
 
           {/* Sub-headline */}
-          <p className="hero-sub mt-8 md:mt-12 text-base md:text-xl font-semibold tracking-widest max-w-xl uppercase">
+          <p className="hero-sub invisible mt-8 md:mt-12 text-base md:text-xl font-semibold tracking-widest max-w-xl uppercase">
             <DecryptedText
               text="CONTEMPORARY DESIGN ┃ TECHNOLOGIST ┃AMBCS(UK)"
               animateOn="custom"
@@ -174,7 +225,7 @@ const Hero = () => {
           <div className="mt-4 md:mt-24 mb-2 md:mb-12 w-full flex justify-center flex-grow items-end">
             <button
               onClick={scrollToNextSection}
-              className="hero-scroll hover:text-white/80 dark:hover:text-primary transition-colors animate-bounce focus:outline-none flex flex-col items-center gap-2 text-sm font-bold tracking-widest text-white dark:text-muted-foreground"
+              className="hero-scroll invisible hover:text-white/80 dark:hover:text-primary transition-colors animate-bounce focus:outline-none flex flex-col items-center gap-2 text-sm font-bold tracking-widest text-white dark:text-muted-foreground"
             >
               <span>SCROLL</span>
               <ArrowDown size={20} />
@@ -184,14 +235,14 @@ const Hero = () => {
       </section>
 
       {/* Second Section for previous hero text */}
-      <div id="hero-section-2" className="border-t border-border mt-auto digital-serenity-wrap">
+      <div id="hero-section-2" className="border-t border-border dark:border-zinc-900 mt-auto digital-serenity-wrap bg-white dark:bg-black transition-colors duration-300">
         <DigitalSerenity>
           <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
             {/* Original Massive Typography Statement */}
             <h2 className="text-[12vw] md:text-[8vw] font-black leading-[0.85] tracking-tighter uppercase flex flex-col cursor-default">
-              <span className="serenity-word text-muted-foreground block inline-block transition-all duration-500 hover:text-foreground text-3d [--3d-depth:hsl(var(--foreground))] hover:[--3d-depth:hsl(var(--primary))]">Building</span>
-              <span className="serenity-word text-primary block inline-block transition-all duration-500 hover:scale-[1.02] text-3d [--3d-depth:hsl(var(--foreground))] hover:[--3d-depth:hsl(var(--muted-foreground))]">Digital</span>
-              <span className="serenity-word text-foreground block inline-block transition-all duration-500 hover:text-muted-foreground text-3d [--3d-depth:hsl(var(--primary))] hover:[--3d-depth:hsl(var(--foreground))]">Experiences</span>
+              <span className="serenity-word invisible text-zinc-500 dark:text-zinc-400 block inline-block transition-all duration-500 hover:text-zinc-900 dark:hover:text-white text-3d [--3d-depth:#d4d4d8] dark:[--3d-depth:#18181b] hover:[--3d-depth:#ff5a36]">Building</span>
+              <span className="serenity-word invisible text-[#ff5a36] block inline-block transition-all duration-500 hover:scale-[1.02] text-3d [--3d-depth:#fed7aa] dark:[--3d-depth:#18181b] hover:[--3d-depth:#a1a1aa]">Digital</span>
+              <span className="serenity-word invisible text-zinc-900 dark:text-white block inline-block transition-all duration-500 hover:text-zinc-500 dark:hover:text-zinc-400 text-3d [--3d-depth:#ff5a36] hover:[--3d-depth:#18181b] dark:hover:[--3d-depth:#ffffff]">Experiences</span>
             </h2>
           </div>
         </DigitalSerenity>

@@ -48,125 +48,157 @@ const Skills = () => {
   ];
 
   useGSAP(() => {
-    // === 1. Header letter-by-letter scroll reveal ===
-    const skillChars = gsap.utils.toArray<HTMLSpanElement>('.skill-char');
-    gsap.fromTo(skillChars,
-      { opacity: 0, y: 50, scale: 0.9, filter: 'blur(10px)' },
+    const mm = gsap.matchMedia();
+
+    mm.add(
       {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
-        stagger: 0.03,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          end: 'top 30%',
-          scrub: 1,
-        }
-      }
-    );
+        full: "(prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { reduced } = context.conditions!;
 
-    // === 2. Subtitle blur & fade on scroll ===
-    if (subtitleRef.current) {
-      gsap.to(subtitleRef.current, {
-        opacity: 0,
-        filter: "blur(15px)",
-        y: -30,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "+=400",
-          scrub: true,
-        }
-      });
-    }
-
-    // === 2. Scroll Highlight Logic ===
-    const items = gsap.utils.toArray<HTMLDivElement>('.skill-item');
-    items.forEach((item) => {
-      // The scroll-based baseline opacity is modified by GSAP.
-      // We handle CSS hover overrides using Tailwind classes in the JSX to complement this.
-      gsap.fromTo(item,
-        { opacity: 0.15 },
-        {
-          opacity: 1,
-          scrollTrigger: {
-            trigger: item,
-            start: "top center",
-            end: "bottom center",
-            toggleActions: "play reverse play reverse",
+        // === 1. Header letter-by-letter scroll reveal — with back.out bounce ===
+        const skillChars = gsap.utils.toArray<HTMLSpanElement>('.skill-char');
+        gsap.fromTo(skillChars,
+          { autoAlpha: 0, yPercent: 80, scale: 0.85 },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            scale: 1,
+            stagger: 0.03,
+            duration: reduced ? 0 : undefined,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 80%',
+              end: 'top 30%',
+              scrub: reduced ? false : 1,
+            }
           }
-        }
-      );
-    });
+        );
 
-    // === 2.5 Text word-by-word opacity scrub ===
-    const titleWords = gsap.utils.toArray<HTMLSpanElement>('.skill-word');
-    gsap.fromTo(titleWords,
-      { opacity: 0.2 },
-      {
-        opacity: 1,
-        stagger: 0.1,
-        ease: "none",
-        scrollTrigger: {
+        // === 2. Subtitle fade on scroll ===
+        if (subtitleRef.current && !reduced) {
+          gsap.to(subtitleRef.current, {
+            autoAlpha: 0,
+            yPercent: -20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "+=400",
+              scrub: true,
+            }
+          });
+        }
+
+        // === 3. Skill items — ScrollTrigger.batch() for performance ===
+        // Set initial state
+        gsap.set('.skill-item', { autoAlpha: 0.15 });
+
+        ScrollTrigger.batch('.skill-item', {
+          onEnter: (elements) => {
+            gsap.to(elements, {
+              autoAlpha: 1,
+              duration: reduced ? 0 : 0.6,
+              ease: "back.out(1.4)",
+              stagger: 0.08,
+              overwrite: true,
+            });
+          },
+          onLeave: (elements) => {
+            gsap.to(elements, {
+              autoAlpha: 0.15,
+              duration: reduced ? 0 : 0.4,
+              overwrite: true,
+            });
+          },
+          onEnterBack: (elements) => {
+            gsap.to(elements, {
+              autoAlpha: 1,
+              duration: reduced ? 0 : 0.6,
+              ease: "back.out(1.4)",
+              stagger: 0.08,
+              overwrite: true,
+            });
+          },
+          onLeaveBack: (elements) => {
+            gsap.to(elements, {
+              autoAlpha: 0.15,
+              duration: reduced ? 0 : 0.4,
+              overwrite: true,
+            });
+          },
+          start: "top center",
+          end: "bottom center",
+        });
+
+        // === 4. Text word-by-word opacity scrub ===
+        const titleWords = gsap.utils.toArray<HTMLSpanElement>('.skill-word');
+        gsap.fromTo(titleWords,
+          { autoAlpha: 0.2 },
+          {
+            autoAlpha: 1,
+            stagger: 0.1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 60%",
+              end: "+=600",
+              scrub: true,
+            }
+          }
+        );
+
+        // === 5. Floating 3D Elements Parallax ===
+        if (leftImageRef.current && rightImageRef.current && !reduced) {
+          // Mouse element (Bottom Left): Heavy float up with rotation
+          gsap.fromTo(leftImageRef.current,
+            { yPercent: -30, rotation: -15, scale: 0.9 },
+            {
+              yPercent: 30,
+              rotation: 10,
+              scale: 1.05,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.5,
+              }
+            }
+          );
+
+          // Earbuds element (Top Right): Heavy float down with rotation
+          gsap.fromTo(rightImageRef.current,
+            { yPercent: -30, rotation: 15, scale: 1.05 },
+            {
+              yPercent: 30,
+              rotation: -10,
+              scale: 0.9,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.5,
+              }
+            }
+          );
+        }
+
+        // === 6. Mobile Button Visibility on Scroll ===
+        ScrollTrigger.create({
           trigger: sectionRef.current,
           start: "top 60%",
-          end: "+=600",
-          scrub: true,
-        }
+          end: "bottom 40%",
+          onEnter: () => gsap.to("#mobile-press-wrapper", { autoAlpha: 1, duration: 0.3 }),
+          onLeave: () => gsap.to("#mobile-press-wrapper", { autoAlpha: 0, duration: 0.3 }),
+          onEnterBack: () => gsap.to("#mobile-press-wrapper", { autoAlpha: 1, duration: 0.3 }),
+          onLeaveBack: () => gsap.to("#mobile-press-wrapper", { autoAlpha: 0, duration: 0.3 }),
+        });
       }
     );
-
-    // === 3. Floating 3D Elements Parallax ===
-    if (leftImageRef.current && rightImageRef.current) {
-      // Mouse element (Bottom Left): Heavy float up with rotation
-      gsap.fromTo(leftImageRef.current,
-        { y: 200, rotation: -15 },
-        {
-          y: -400,
-          rotation: 10,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.5,
-          }
-        }
-      );
-
-      // Earbuds element (Top Right): Heavy float down with rotation
-      gsap.fromTo(rightImageRef.current,
-        { y: -200, rotation: 15 },
-        {
-          y: 400,
-          rotation: -10,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.5,
-          }
-        }
-      );
-    }
-
-    // === 4. Mobile Button Visibility on Scroll ===
-    // This strictly manages the opacity of the mobile button so it ONLY
-    // appears horizontally centered exactly while inside the Core Skills section.
-    ScrollTrigger.create({
-      trigger: sectionRef.current,
-      start: "top 60%", // show when skills section enters mid-viewport
-      end: "bottom 40%", // hide when scrolling past
-      onEnter: () => gsap.to("#mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-      onLeave: () => gsap.to("#mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-      onEnterBack: () => gsap.to("#mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-      onLeaveBack: () => gsap.to("#mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-    });
-
   }, { scope: sectionRef });
 
   return (
@@ -182,7 +214,7 @@ const Skills = () => {
             ref={leftImageRef}
             src="/images/3d-mouse.png"
             alt="3D Mouse Floating"
-            className="w-full object-contain opacity-30 md:opacity-80 mix-blend-screen"
+            className="w-full object-contain opacity-30 md:opacity-80 mix-blend-screen will-change-transform"
           />
         </div>
         <div className="absolute top-[5vh] right-[-10vw] md:right-0 w-[40vw] md:w-[20vw]">
@@ -190,7 +222,7 @@ const Skills = () => {
             ref={rightImageRef}
             src="/images/3d-earbuds.png"
             alt="3D Earbuds Floating"
-            className="w-full object-contain opacity-30 md:opacity-80 mix-blend-screen"
+            className="w-full object-contain opacity-30 md:opacity-80 mix-blend-screen will-change-transform"
           />
         </div>
       </div>
@@ -204,14 +236,14 @@ const Skills = () => {
             <h2 className="text-[12vw] md:text-[5.5vw] font-black leading-[0.85] tracking-tighter uppercase">
               <span className="block">
                 {'CORE'.split('').map((char, i) => (
-                  <span key={`c-${i}`} className="skill-char inline-block will-change-[opacity,transform,filter]">
+                  <span key={`c-${i}`} className="skill-char inline-block invisible will-change-transform">
                     {char}
                   </span>
                 ))}
               </span>
               <span className="text-primary italic block">
                 {'SKILLS'.split('').map((char, i) => (
-                  <span key={`sk-${i}`} className="skill-char inline-block will-change-[opacity,transform,filter]">
+                  <span key={`sk-${i}`} className="skill-char inline-block invisible will-change-transform">
                     {char}
                   </span>
                 ))}
@@ -219,7 +251,7 @@ const Skills = () => {
             </h2>
             <p
               ref={subtitleRef}
-              className="mt-6 md:mt-10 text-sm md:text-base font-medium text-muted-foreground uppercase tracking-[0.2em] leading-relaxed max-w-sm will-change-[filter,opacity,transform]"
+              className="mt-6 md:mt-10 text-sm md:text-base font-medium text-muted-foreground uppercase tracking-[0.2em] leading-relaxed max-w-sm will-change-transform"
             >
               Specializing in building interactive digital experiences from conceptualization to deployment &amp; maintenance.
             </p>
@@ -244,6 +276,7 @@ const Skills = () => {
               <div
                 key={skill.index}
                 className={`skill-item group shutter-vertical border-b border-border py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 cursor-pointer touch-device-pointer-none transition-opacity duration-300 ${isGlobalPressed ? 'shutter-active' : ''} ${opacityClass}`}
+                style={{ visibility: 'hidden' }}
               >
                 {/* Information Row - Flex row forcing space between */}
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 xl:gap-8 w-full">
@@ -258,7 +291,7 @@ const Skills = () => {
                     {/* Skill name – large, bold, split into words for GSAP */}
                     <h3 className={`text-[7.5vw] md:text-[4vw] lg:text-[3.5vw] font-black tracking-tighter uppercase leading-[0.95] transition-colors duration-500 flex flex-wrap gap-x-4 md:gap-x-6 ${textClasses}`}>
                       {skill.name.split(' ').map((word, i) => (
-                        <span key={i} className={`skill-word will-change-[opacity] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`}>
+                        <span key={i} className={`skill-word will-change-[opacity] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`} style={{ visibility: 'hidden' }}>
                           {word}
                         </span>
                       ))}
@@ -281,7 +314,7 @@ const Skills = () => {
       {/* GSAP ScrollTrigger turns opacity-100 and pointer-events-auto when in section bounds */}
       <div
         id="mobile-press-wrapper"
-        className="touch-device-only lg:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
+        className="touch-device-only lg:hidden invisible fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
       >
         <div
           className={`

@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import Archive from "./pages/Archive";
 import NotFound from "./pages/NotFound";
 import PageTransition from "./components/PageTransition";
+import CustomCursor from "./components/CustomCursor";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +21,7 @@ const App = () => (
       themes={['light', 'dark']}
     >
       <TooltipProvider>
+        <CustomCursor />
         <Toaster />
         <Sonner />
         <BrowserRouter>

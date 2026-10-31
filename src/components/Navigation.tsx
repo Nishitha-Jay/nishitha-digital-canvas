@@ -1,58 +1,108 @@
 import ThemeToggle from './ThemeToggle';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
+import gsap from 'gsap';
 
 const AnimatedNavItem = ({ name, onClick }: { name: string; onClick: () => void }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
+  const containerRef = useRef<HTMLButtonElement>(null);
+  const isAnimating = useRef(false);
+  const initialized = useRef(false);
+
+  // Use gsap.set() to initialize bottom chars so GSAP correctly tracks yPercent
+  useEffect(() => {
+    if (!containerRef.current || initialized.current) return;
+    const bottomChars = containerRef.current.querySelectorAll('.nav-char-bottom');
+    gsap.set(bottomChars, { yPercent: 100, opacity: 0 });
+    initialized.current = true;
+  }, []);
+
+  const animateChars = useCallback((direction: 'in' | 'out') => {
+    if (!containerRef.current) return;
+    const topChars = containerRef.current.querySelectorAll('.nav-char-top');
+    const bottomChars = containerRef.current.querySelectorAll('.nav-char-bottom');
+
+    if (direction === 'in') {
+      // Top row slides up and fades
+      gsap.to(topChars, {
+        yPercent: -100,
+        opacity: 0,
+        duration: 0.35,
+        stagger: 0.02,
+        ease: 'power3.inOut',
+        overwrite: true,
+      });
+      // Bottom row slides up into position
+      gsap.to(bottomChars, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.35,
+        stagger: 0.02,
+        ease: 'power3.inOut',
+        overwrite: true,
+      });
+    } else {
+      // Reverse: top row returns
+      gsap.to(topChars, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.35,
+        stagger: 0.02,
+        ease: 'power3.inOut',
+        overwrite: true,
+      });
+      // Bottom row slides back down
+      gsap.to(bottomChars, {
+        yPercent: 100,
+        opacity: 0,
+        duration: 0.35,
+        stagger: 0.02,
+        ease: 'power3.inOut',
+        overwrite: true,
+      });
+    }
+  }, []);
 
   const handleClick = () => {
-    setIsPlaying(true);
+    if (isAnimating.current) return;
+    isAnimating.current = true;
+    animateChars('in');
     onClick();
-    // Allow animation to finish before resetting
     setTimeout(() => {
-      setIsPlaying(false);
+      animateChars('out');
+      isAnimating.current = false;
     }, 600);
   };
 
   return (
-    <motion.button
-      initial="initial"
-      animate={isPlaying ? "hover" : "initial"}
-      whileHover="hover"
+    <button
+      ref={containerRef}
       onClick={handleClick}
+      onMouseEnter={() => animateChars('in')}
+      onMouseLeave={() => animateChars('out')}
       className="group relative overflow-hidden focus:outline-none uppercase text-muted-foreground"
     >
+      {/* Top row — visible by default */}
       <div className="flex">
         {name.split('').map((char, i) => (
-          <motion.span
-            key={i}
-            variants={{
-              initial: { y: 0, opacity: 1 },
-              hover: { y: '-100%', opacity: 0 }
-            }}
-            transition={{ duration: 0.3, delay: i * 0.02, ease: [0.76, 0, 0.24, 1] }}
-            className="inline-block"
+          <span
+            key={`top-${i}`}
+            className="nav-char-top inline-block will-change-transform"
           >
             {char === ' ' ? '\u00A0' : char}
-          </motion.span>
+          </span>
         ))}
       </div>
+      {/* Bottom row — hidden below, slides up on hover */}
       <div className="absolute inset-0 flex text-primary">
         {name.split('').map((char, i) => (
-          <motion.span
-            key={i}
-            variants={{
-              initial: { y: '100%', opacity: 0 },
-              hover: { y: 0, opacity: 1 }
-            }}
-            transition={{ duration: 0.3, delay: i * 0.02, ease: [0.76, 0, 0.24, 1] }}
-            className="inline-block"
+          <span
+            key={`bot-${i}`}
+            className="nav-char-bottom inline-block will-change-transform"
           >
             {char === ' ' ? '\u00A0' : char}
-          </motion.span>
+          </span>
         ))}
       </div>
-    </motion.button>
+    </button>
   );
 };
 

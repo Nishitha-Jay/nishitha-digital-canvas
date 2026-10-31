@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,7 +10,6 @@ const Projects = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const navigate = useNavigate();
 
   // Global hold state for mobile (mirrors Core Skills touch behavior)
   const [isGlobalPressed, setIsGlobalPressed] = useState(false);
@@ -23,88 +21,110 @@ const Projects = () => {
   ];
 
   useGSAP(() => {
-    // 1. Header letter-by-letter scroll reveal (matches Hero "Building Digital Experiences")
-    const headerChars = gsap.utils.toArray<HTMLSpanElement>('.works-char');
-    gsap.fromTo(headerChars,
-      { opacity: 0, y: 50, scale: 0.9, filter: 'blur(10px)' },
+    const mm = gsap.matchMedia();
+
+    mm.add(
       {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
-        stagger: 0.03,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          end: 'top 30%',
-          scrub: 1,
-        }
-      }
-    );
+        full: "(prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { reduced } = context.conditions!;
 
-    // 2. Subtitle fade out and blur on scrub (anchors the section top)
-    if (subtitleRef.current) {
-      gsap.to(subtitleRef.current, {
-        opacity: 0,
-        filter: "blur(15px)",
-        y: -30,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "+=400",
-          scrub: true,
-        }
-      });
-    }
-
-    // 3. Project Rows Reveal
-    const rows = gsap.utils.toArray<HTMLDivElement>('.project-row');
-    rows.forEach((row) => {
-      gsap.fromTo(row,
-        { opacity: 0, y: 50 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: row,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
+        // 1. Header letter-by-letter scroll reveal
+        const headerChars = gsap.utils.toArray<HTMLSpanElement>('.works-char');
+        gsap.fromTo(headerChars,
+          { autoAlpha: 0, yPercent: 80, scale: 0.85 },
+          {
+            autoAlpha: 1,
+            yPercent: 0,
+            scale: 1,
+            stagger: 0.03,
+            duration: reduced ? 0 : undefined,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 80%',
+              end: 'top 30%',
+              scrub: reduced ? false : 1,
+            }
           }
-        }
-      );
-    });
+        );
 
-    // 3.5 Project Text Word-by-Word Scrub
-    const projectWords = gsap.utils.toArray<HTMLSpanElement>('.project-word');
-    gsap.fromTo(projectWords,
-      { opacity: 0.2 },
-      {
-        opacity: 1,
-        stagger: 0.05,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 50%",
-          end: "+=500",
-          scrub: true,
+        // 2. Subtitle fade out on scroll
+        if (subtitleRef.current && !reduced) {
+          gsap.to(subtitleRef.current, {
+            autoAlpha: 0,
+            yPercent: -20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "+=400",
+              scrub: true,
+            }
+          });
         }
+
+        // 3. Project Rows — ScrollTrigger.batch() for satisfying staggered entrance
+        gsap.set('.project-row', { autoAlpha: 0, yPercent: 6, scale: 0.97, rotation: -0.5 });
+
+        ScrollTrigger.batch('.project-row', {
+          onEnter: (elements) => {
+            gsap.to(elements, {
+              autoAlpha: 1,
+              yPercent: 0,
+              scale: 1,
+              rotation: 0,
+              duration: reduced ? 0 : 1,
+              ease: "back.out(1.7)",
+              stagger: 0.12,
+              overwrite: true,
+            });
+          },
+          onLeaveBack: (elements) => {
+            gsap.to(elements, {
+              autoAlpha: 0,
+              yPercent: 6,
+              scale: 0.97,
+              rotation: -0.5,
+              duration: reduced ? 0 : 0.5,
+              overwrite: true,
+            });
+          },
+          start: "top 85%",
+        });
+
+        // 4. Project Text Word-by-Word Scrub
+        if (!reduced) {
+          const projectWords = gsap.utils.toArray<HTMLSpanElement>('.project-word');
+          gsap.fromTo(projectWords,
+            { autoAlpha: 0.2 },
+            {
+              autoAlpha: 1,
+              stagger: 0.05,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 50%",
+                end: "+=500",
+                scrub: true,
+              }
+            }
+          );
+        }
+
+        // 5. Mobile Press Button Visibility
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top 60%",
+          end: "bottom 30%",
+          onEnter: () => gsap.to("#projects-mobile-press-wrapper", { autoAlpha: 1, duration: 0.3 }),
+          onLeave: () => gsap.to("#projects-mobile-press-wrapper", { autoAlpha: 0, duration: 0.3 }),
+          onEnterBack: () => gsap.to("#projects-mobile-press-wrapper", { autoAlpha: 1, duration: 0.3 }),
+          onLeaveBack: () => gsap.to("#projects-mobile-press-wrapper", { autoAlpha: 0, duration: 0.3 }),
+        });
       }
     );
-
-    // 4. Mobile Press Button Visibility Scrub
-    ScrollTrigger.create({
-      trigger: sectionRef.current,
-      start: "top 60%",
-      end: "bottom 30%",
-      onEnter: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-      onLeave: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-      onEnterBack: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 1, pointerEvents: "auto", duration: 0.3 }),
-      onLeaveBack: () => gsap.to("#projects-mobile-press-wrapper", { opacity: 0, pointerEvents: "none", duration: 0.3 }),
-    });
-
   }, { scope: sectionRef });
 
   return (
@@ -123,14 +143,14 @@ const Projects = () => {
           >
             <span className="block">
               {'SELECTED'.split('').map((char, i) => (
-                <span key={`s-${i}`} className="works-char inline-block will-change-[opacity,transform,filter]">
+                <span key={`s-${i}`} className="works-char inline-block invisible will-change-transform">
                   {char}
                 </span>
               ))}
             </span>
             <span className="text-primary italic pr-4 block">
               {'WORKS'.split('').map((char, i) => (
-                <span key={`w-${i}`} className="works-char inline-block will-change-[opacity,transform,filter]">
+                <span key={`w-${i}`} className="works-char inline-block invisible will-change-transform">
                   {char}
                 </span>
               ))}
@@ -138,7 +158,7 @@ const Projects = () => {
           </h2>
           <p
             ref={subtitleRef}
-            className="mt-6 md:mt-10 text-sm md:text-base font-medium text-muted-foreground uppercase tracking-[0.2em] leading-relaxed max-w-lg md:text-center will-change-[filter,opacity,transform]"
+            className="mt-6 md:mt-10 text-sm md:text-base font-medium text-muted-foreground uppercase tracking-[0.2em] leading-relaxed max-w-lg md:text-center will-change-transform"
           >
             A curated archive of featured executions demonstrating scale, performance, and aesthetic precision.
           </p>
@@ -156,6 +176,7 @@ const Projects = () => {
               <div
                 key={project.id}
                 className={`project-row group shutter-vertical flex items-center justify-between py-12 md:py-16 -mx-4 md:-mx-8 px-4 md:px-8 border-b border-border cursor-pointer touch-device-pointer-none ${isGlobalPressed ? 'shutter-active' : ''}`}
+                style={{ visibility: 'hidden' }}
                 onClick={() => window.open('https://github.com', '_blank')}
               >
                 {/* Left Block: Index, Title & Description */}
@@ -167,7 +188,7 @@ const Projects = () => {
                   <div className="flex flex-col flex-1 min-w-0">
                     <h3 className={`text-[7.5vw] md:text-[5vw] lg:text-[4.5vw] font-black tracking-tighter uppercase leading-[0.95] group-hover:translate-x-2 transition-all duration-500 flex flex-wrap gap-x-3 md:gap-x-5 ${textClasses}`}>
                       {project.title.split(' ').map((word, i) => (
-                        <span key={i} className={`project-word will-change-[opacity,transform] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`}>
+                        <span key={i} className={`project-word will-change-[opacity,transform] ${isGlobalPressed ? '!opacity-100' : 'group-hover:!opacity-100'}`} style={{ visibility: 'hidden' }}>
                           {word}
                         </span>
                       ))}
@@ -221,7 +242,7 @@ const Projects = () => {
       {/* ── Mobile/Tablet "Press & Hold" Button ── */}
       <div
         id="projects-mobile-press-wrapper"
-        className="touch-device-only lg:hidden opacity-0 pointer-events-none fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
+        className="touch-device-only lg:hidden invisible fixed bottom-[5vh] left-1/2 -translate-x-1/2 z-50 transition-transform active:scale-95"
       >
         <div
           className={`

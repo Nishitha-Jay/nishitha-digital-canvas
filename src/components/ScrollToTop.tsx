@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import UISoundManager from '@/lib/audio';
 
 const ScrollToTop = () => {
     const [isVisible, setIsVisible] = useState(false);
@@ -34,6 +35,7 @@ const ScrollToTop = () => {
     }, []);
 
     const scrollToTop = () => {
+        UISoundManager.playClick();
         window.scrollTo({
             top: 0,
             behavior: 'smooth'
@@ -47,7 +49,7 @@ const ScrollToTop = () => {
         >
             <div
                 onClick={scrollToTop}
-                className="relative group cursor-pointer flex items-center justify-center p-3 rounded-full bg-background border-2 border-primary active:translate-y-1 active:translate-x-1 active:shadow-none transition-all shadow-[4px_4px_0_0_#FF5031]"
+                className="scroll-to-top-btn relative group cursor-pointer flex items-center justify-center p-3 rounded-full bg-background border-2 border-primary active:translate-y-1 active:translate-x-1 active:shadow-none transition-all shadow-[4px_4px_0_0_#FF5031]"
             >
                 <ArrowUp className="text-foreground z-10 w-6 h-6" />
 
