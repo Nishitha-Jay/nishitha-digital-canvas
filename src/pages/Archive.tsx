@@ -22,7 +22,7 @@ const SIZE: Record<Kind, [number, number]> = { polaroid: [230, 270], clipping: [
 
 const tornFilter = (
   <svg width="0" height="0" className="absolute">
-    <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="4" /><feDisplacementMap in="SourceGraphic" scale="7" /></filter>
+    <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3" /></filter>
   </svg>
 );
 
