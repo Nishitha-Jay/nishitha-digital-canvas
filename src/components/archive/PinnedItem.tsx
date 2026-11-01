@@ -81,7 +81,7 @@ export function PinnedItem({ item, pos, scale, reducedMotion, onMove, onOpen, on
     whileHover={reducedMotion ? undefined : { scale: 1.035, zIndex: 20 }} animate={{ scale: dragging && !reducedMotion ? 1.06 : 1 }}
     onPointerDown={e => {
       e.stopPropagation(); if (e.button !== 0 || (e.target as HTMLElement).tagName === 'CANVAS') return;
-      e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId); preventClick.current = false;
+      e.currentTarget.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); preventClick.current = false;
       gesture.current = { id: e.pointerId, cx: e.clientX, cy: e.clientY, x: x.get(), y: y.get(), moved: false };
     }}
     onPointerMove={e => {
@@ -96,7 +96,7 @@ export function PinnedItem({ item, pos, scale, reducedMotion, onMove, onOpen, on
       }
     }} onPointerUp={finish} onPointerCancel={finish}
     onPointerEnter={() => onSound('paper')} onPointerLeave={() => { rx.set(0); ry.set(0); }}
-    onClick={e => { if (!preventClick.current) { e.currentTarget.focus(); onOpen(); } preventClick.current = false; }}
+    onClick={e => { if (!preventClick.current) { e.currentTarget.focus({ preventScroll: true }); onOpen(); } preventClick.current = false; }}
     onKeyDown={e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); onNavigate(e.key); } }}>
     <ItemFace item={item} />
   </motion.div>;

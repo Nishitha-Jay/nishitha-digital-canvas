@@ -8,7 +8,6 @@ export function DetailOverlay({ item, reducedMotion, onClose, onVisit }: { item:
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     close.current?.focus();
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); }
@@ -20,11 +19,11 @@ export function DetailOverlay({ item, reducedMotion, onClose, onVisit }: { item:
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', handler);
-    return () => { document.removeEventListener('keydown', handler); requestAnimationFrame(() => opener?.focus({ preventScroll: true })); };
+    return () => { document.removeEventListener('keydown', handler); };
   }, [onClose]);
   return <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
     <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby={`detail-${item.id}`} aria-describedby={`body-${item.id}`} initial={reducedMotion ? false : { y: 30, rotate: item.rot, scale: 0.9 }} animate={{ y: 0, rotate: 0, scale: 1 }} exit={{ opacity: 0 }} onClick={e => e.stopPropagation()} className="archive-paper archive-detail relative w-full max-w-xl max-h-[85dvh] overflow-y-auto p-6 sm:p-10">
-      <Button ref={close} variant="ghost" size="icon" className="absolute top-3 right-3" aria-label="Close item" onClick={onClose}><X /></Button>
+      <Button ref={close} variant="ghost" size="icon" className="absolute top-3 right-3 z-10" aria-label="Close item" onClick={onClose}><X /></Button>
       <p className="font-mono text-xs uppercase pr-10 opacity-70">{item.status ?? 'Personal file'} / {item.kind === 'photo' ? 'Portrait' : 'Archive'}</p>
       <h2 id={`detail-${item.id}`} className="text-3xl sm:text-4xl font-black uppercase mt-4 leading-tight break-words">{item.title}</h2>
       {item.image && <img src={item.image} alt={item.title} className="w-full max-h-64 object-contain mt-5" />}

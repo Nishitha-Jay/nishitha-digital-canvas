@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, useReducedMotion } from 'framer-motion';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { ArrowLeft, Crosshair, LayoutGrid, Lightbulb, List, Minus, Moon, Plus, RotateCcw, Sun, Volume2, VolumeX } from 'lucide-react';
 import { useTheme } from 'next-themes';
@@ -24,10 +24,15 @@ export default function Archive() {
   const [beam, setBeam] = useState({ x: '50%', y: '50%' });
   const view = useRef<HTMLDivElement>(null);
   const camera = useRef<ReactZoomPanPinchRef>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const reduced = Boolean(useReducedMotion());
   const sound = useArchiveSound();
   const { resolvedTheme, setTheme } = useTheme();
   const close = useCallback(() => setOpen(null), []);
+  const openItem = (item: ArchiveItem) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    sound.play('pin'); setOpen(item);
+  };
   useEffect(() => { sound.setHum(lightsOn); }, [lightsOn, sound.setHum]);
   const visit = (to: string) => { sound.play('pin'); window.dispatchEvent(new CustomEvent('page-transition', { detail: { to, label: 'Returning Home' } })); };
   const recenter = useCallback(() => {
@@ -37,7 +42,7 @@ export default function Archive() {
     // Touch screens start with readable pins; the full-board fit is still available through zoom-out.
     const z = el.clientWidth < 640 ? Math.max(0.55, fit) : Math.max(0.24, fit);
     const x = el.clientWidth < 640 ? 20 : (el.clientWidth - BOARD.width * z) / 2;
-    const y = Math.max(120, (el.clientHeight - BOARD.height * z) / 2);
+    const y = el.clientWidth < 640 ? 130 : Math.max(120, (el.clientHeight - BOARD.height * z) / 2);
     camera.current.setTransform(x, y, z, reduced ? 0 : 220);
   }, [reduced]);
   useEffect(() => { window.addEventListener('resize', recenter); return () => window.removeEventListener('resize', recenter); }, [recenter]);
@@ -75,7 +80,7 @@ export default function Archive() {
     </header>
     {listView ? <section aria-label="Archive list" className="archive-list h-full overflow-y-auto pt-36 pb-10 px-6 sm:px-10">
       <div className="max-w-3xl mx-auto divide-y divide-border">
-        {ITEMS.map(item => <Button key={item.id} variant="ghost" onClick={() => { sound.play('pin'); setOpen(item); }} className="archive-list-item w-full h-auto rounded-none text-left items-start justify-start whitespace-normal py-6 px-0 hover:bg-transparent hover:text-primary">
+        {ITEMS.map(item => <Button key={item.id} variant="ghost" onClick={() => openItem(item)} className="archive-list-item w-full h-auto rounded-none text-left items-start justify-start whitespace-normal py-6 px-0 hover:bg-transparent hover:text-primary">
           <div><p className="font-mono text-xs text-primary uppercase">{item.status ?? 'Personal file'}</p><h2 className="text-2xl font-black mt-2">{item.title}</h2><p className="text-muted-foreground mt-2 leading-relaxed font-normal">{item.body}</p></div>
         </Button>)}
       </div>
@@ -86,13 +91,13 @@ export default function Archive() {
             <svg className="absolute inset-0 overflow-visible pointer-events-none archive-strings" width={BOARD.width} height={BOARD.height} aria-hidden="true">
               {CONNECTIONS.map(([a, b]) => { const [x1, y1] = center(a), [x2, y2] = center(b); return <path key={a+b} d={`M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+70} ${x2},${y2}`} />; })}
             </svg>
-            {ITEMS.map(item => <PinnedItem key={item.id} item={item} pos={positions[item.id]} scale={scale} reducedMotion={reduced} onOpen={() => { sound.play('pin'); setOpen(item); }} onMove={(x, y) => setPositions(p => ({ ...p, [item.id]: { x, y } }))} onSound={sound.play} onNavigate={key => navigatePin(item.id, key)} />)}
+            {ITEMS.map(item => <PinnedItem key={item.id} item={item} pos={positions[item.id]} scale={scale} reducedMotion={reduced} onOpen={() => openItem(item)} onMove={(x, y) => setPositions(p => ({ ...p, [item.id]: { x, y } }))} onSound={sound.play} onNavigate={key => navigatePin(item.id, key)} />)}
           </div>
         </TransformComponent>
       </TransformWrapper>
       {!lightsOn && <div className="archive-flashlight absolute inset-0 pointer-events-none z-20" style={{ '--beam-x': beam.x, '--beam-y': beam.y } as React.CSSProperties} />}
     </div>}
     <div className="neon-frame pointer-events-none absolute inset-2 sm:inset-4 rounded-lg z-30" />
-    <AnimatePresence>{open && <DetailOverlay item={open} reducedMotion={reduced} onClose={close} onVisit={visit} />}</AnimatePresence>
+    <AnimatePresence onExitComplete={() => opener.current?.focus({ preventScroll: true })}>{open && <DetailOverlay item={open} reducedMotion={reduced} onClose={close} onVisit={visit} />}</AnimatePresence>
   </main>;
 }
