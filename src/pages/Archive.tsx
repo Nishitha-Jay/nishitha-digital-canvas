@@ -80,7 +80,7 @@ export default function Archive() {
         </Button>)}
       </div>
     </section> : <div ref={view} className="absolute inset-0 board-texture touch-none" onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
-      <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(recenter)} onTransformed={(_, state) => setScale(state.scale)}>
+      <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(recenter)} onTransform={(_, state) => setScale(state.scale)}>
         <TransformComponent wrapperClass="archive-camera" contentClass="archive-board">
           <div className="relative" style={{ width: BOARD.width, height: BOARD.height }}>
             <svg className="absolute inset-0 overflow-visible pointer-events-none archive-strings" width={BOARD.width} height={BOARD.height} aria-hidden="true">

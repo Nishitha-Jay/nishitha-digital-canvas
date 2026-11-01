@@ -20,7 +20,7 @@ export function DetailOverlay({ item, reducedMotion, onClose, onVisit }: { item:
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', handler);
-    return () => { document.removeEventListener('keydown', handler); opener?.focus(); };
+    return () => { document.removeEventListener('keydown', handler); requestAnimationFrame(() => opener?.focus({ preventScroll: true })); };
   }, [onClose]);
   return <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
     <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby={`detail-${item.id}`} aria-describedby={`body-${item.id}`} initial={reducedMotion ? false : { y: 30, rotate: item.rot, scale: 0.9 }} animate={{ y: 0, rotate: 0, scale: 1 }} exit={{ opacity: 0 }} onClick={e => e.stopPropagation()} className="archive-paper archive-detail relative w-full max-w-xl max-h-[85dvh] overflow-y-auto p-6 sm:p-10">

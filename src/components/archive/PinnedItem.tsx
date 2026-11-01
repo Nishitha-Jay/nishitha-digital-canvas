@@ -96,7 +96,7 @@ export function PinnedItem({ item, pos, scale, reducedMotion, onMove, onOpen, on
       }
     }} onPointerUp={finish} onPointerCancel={finish}
     onPointerEnter={() => onSound('paper')} onPointerLeave={() => { rx.set(0); ry.set(0); }}
-    onClick={() => { if (!preventClick.current) onOpen(); preventClick.current = false; }}
+    onClick={e => { if (!preventClick.current) { e.currentTarget.focus(); onOpen(); } preventClick.current = false; }}
     onKeyDown={e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); onNavigate(e.key); } }}>
     <ItemFace item={item} />
   </motion.div>;
