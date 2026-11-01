@@ -9,10 +9,19 @@ import Archive from "./pages/Archive";
 import NotFound from "./pages/NotFound";
 import PageTransition from "./components/PageTransition";
 import CustomCursor from "./components/CustomCursor";
+import { useEffect } from "react";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  useEffect(() => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800;900&display=swap';
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, []);
+  return (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider
       attribute="class"
@@ -36,6 +45,7 @@ const App = () => (
       </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
