@@ -65,7 +65,7 @@ export default function Archive() {
   return <main className={`archive-page fixed inset-0 overflow-hidden text-foreground select-none ${lightsOn ? '' : 'neon-off'}`}>
     <header className="absolute inset-x-0 top-0 z-40 pointer-events-none p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <Button variant="outline" className="archive-tool pointer-events-auto" onClick={() => visit('/')}><ArrowLeft /> Home</Button>
+        <Button variant="outline" aria-label="Home" className="archive-tool pointer-events-auto" onClick={() => visit('/')}><ArrowLeft /><span className="hidden min-[360px]:inline">Home</span></Button>
         <h1 className="text-xl sm:text-2xl font-black uppercase">The <span className="text-primary italic">Archive</span></h1>
         <div className="flex gap-2 pointer-events-auto">
           <Tool label={resolvedTheme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}><Sun className="dark:block hidden" /><Moon className="dark:hidden" /></Tool>

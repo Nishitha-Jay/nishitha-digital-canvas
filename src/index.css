@@ -413,7 +413,7 @@ spline-viewer::part(logo) {
 .archive-page { background: hsl(var(--board)); }
 .archive-tool { background: hsl(var(--background) / 0.9); border-color: hsl(var(--primary) / 0.4); backdrop-filter: blur(8px); }
 .archive-tool:hover { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-.archive-camera { width: 100% !important; height: 100% !important; cursor: grab; }
+.archive-camera { width: 100% !important; height: 100% !important; overflow: clip !important; cursor: grab; }
 .archive-camera:active { cursor: grabbing; }
 .archive-board { overflow: visible !important; }
 .archive-pin { cursor: grab; user-select: none; }
