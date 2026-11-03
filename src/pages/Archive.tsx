@@ -9,6 +9,14 @@ import { BOARD, CONNECTIONS, ITEMS, SIZE, ArchiveItem } from '@/components/archi
 import { PinnedItem } from '@/components/archive/PinnedItem';
 import { DetailOverlay } from '@/components/archive/DetailOverlay';
 import { useArchiveSound } from '@/components/archive/useArchiveSound';
+import { DECOR } from '@/data/board';
+import { DecorObject } from '@/components/archive/items/DecorItem';
+import { Atmosphere } from '@/components/archive/Atmosphere';
+import { useParallax } from '@/components/archive/hooks/useParallax';
+import { useNeonFlicker } from '@/components/archive/hooks/useNeonFlicker';
+
+const LAYER_SHIFT = [1.5, 3, 4.5, 6];
+const layerStyle = (z: number) => ({ transform: `translate3d(calc(var(--px, 0) * ${LAYER_SHIFT[z]}px), calc(var(--py, 0) * ${LAYER_SHIFT[z]}px), 0)` });
 
 const initialPositions = () => Object.fromEntries(ITEMS.map(i => [i.id, { x: i.x, y: i.y }]));
 function Tool({ label, children, onClick, pressed }: { label: string; children: React.ReactNode; onClick: () => void; pressed?: boolean }) {
@@ -28,6 +36,10 @@ export default function Archive() {
   const reduced = Boolean(useReducedMotion());
   const sound = useArchiveSound();
   const { resolvedTheme, setTheme } = useTheme();
+  const daylight = resolvedTheme === 'light';
+  const frame = useRef<HTMLDivElement>(null);
+  useParallax(view, !reduced && !listView);
+  useNeonFlicker(frame, !reduced && lightsOn && !daylight);
   const close = useCallback(() => setOpen(null), []);
   const openItem = (item: ArchiveItem) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -88,16 +100,21 @@ export default function Archive() {
       <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(recenter)} onTransform={(_, state) => setScale(state.scale)}>
         <TransformComponent wrapperClass="archive-camera" contentClass="archive-board">
           <div className="relative" style={{ width: BOARD.width, height: BOARD.height }}>
+            {[0, 1, 2].map(z => <div key={z} className="absolute inset-0 pointer-events-none" style={layerStyle(z)}>{DECOR.filter(d => d.z === z).map(d => <DecorObject key={d.id} d={d} />)}</div>)}
+            <div className="absolute inset-0" style={layerStyle(3)}>
             <svg className="absolute inset-0 overflow-visible pointer-events-none archive-strings" width={BOARD.width} height={BOARD.height} aria-hidden="true">
               {CONNECTIONS.map(([a, b]) => { const [x1, y1] = center(a), [x2, y2] = center(b); return <path key={a+b} d={`M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+70} ${x2},${y2}`} />; })}
             </svg>
             {ITEMS.map(item => <PinnedItem key={item.id} item={item} pos={positions[item.id]} scale={scale} reducedMotion={reduced} onOpen={() => openItem(item)} onMove={(x, y) => setPositions(p => ({ ...p, [item.id]: { x, y } }))} onSound={sound.play} onNavigate={key => navigatePin(item.id, key)} />)}
+            <div className="absolute inset-0 pointer-events-none">{DECOR.filter(d => d.z === 3).map(d => <DecorObject key={d.id} d={d} />)}</div>
+            </div>
           </div>
         </TransformComponent>
       </TransformWrapper>
+      <Atmosphere lightsOn={lightsOn} daylight={daylight} reduced={reduced} />
       {!lightsOn && <div className="archive-flashlight absolute inset-0 pointer-events-none z-20" style={{ '--beam-x': beam.x, '--beam-y': beam.y } as React.CSSProperties} />}
     </div>}
-    <div className="neon-frame pointer-events-none absolute inset-2 sm:inset-4 rounded-lg z-30" />
+    <div ref={frame} className="neon-frame pointer-events-none absolute inset-2 sm:inset-4 rounded-lg z-30" />
     <AnimatePresence onExitComplete={() => opener.current?.focus({ preventScroll: true })}>{open && <DetailOverlay item={open} reducedMotion={reduced} onClose={close} onVisit={visit} />}</AnimatePresence>
   </main>;
 }

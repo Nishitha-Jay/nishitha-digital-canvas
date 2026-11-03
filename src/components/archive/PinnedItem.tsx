@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { Code2, MessageSquare, ArrowUpRight } from 'lucide-react';
 import { ArchiveItem, SIZE } from './data';
+import { tornPolygon } from './hooks/useSeededPolygon';
 
 function FoggedPhoto({ item }: { item: ArchiveItem }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -32,24 +33,26 @@ function FoggedPhoto({ item }: { item: ArchiveItem }) {
 
 export function ItemFace({ item }: { item: ArchiveItem }) {
   const tack = <span className="archive-tack" />;
-  if (item.kind === 'polaroid' || item.kind === 'photo') return <div className="archive-paper archive-polaroid h-full relative p-3 pb-12">
+  if (item.kind === 'polaroid' || item.kind === 'photo') return <div className="archive-paper stock-photo archive-polaroid h-full relative p-3 pb-12">
+    {item.kind === 'polaroid' && <span className="archive-curl" />}
     {tack}
     {item.kind === 'photo' ? <FoggedPhoto item={item} /> : item.image ? <div className="archive-photo"><img src={item.image} alt="Your portfolio home page" draggable={false} className="h-full w-full object-cover object-top" /></div> : <div className="archive-concept-photo flex flex-col items-center justify-center gap-3"><MessageSquare size={48} strokeWidth={1} /><span className="font-mono text-xs uppercase">Concept sketch / 01</span><div className="w-3/4 space-y-2"><i className="block h-2 bg-primary/30" /><i className="block h-2 w-2/3 bg-primary/20" /></div></div>}
     <p className="font-hand text-xl absolute bottom-3 left-4 right-3 leading-tight">{item.caption}</p>
   </div>;
-  if (item.kind === 'clipping') return <div className="archive-paper archive-clipping h-full relative p-5">
-    <span className="archive-tape" />
-    <p className="font-mono text-[10px] border-b border-current pb-2">{item.caption}</p>
-    <h3 className="font-serif font-black text-3xl leading-none mt-3">{item.title}</h3>
-    <p className="font-serif text-xs leading-relaxed mt-3 line-clamp-3">{item.body}</p>
+  if (item.kind === 'clipping') return <div className="archive-shadow h-full relative"><span className="archive-tape z-10" /><div className="archive-paper stock-newsprint h-full relative p-4" style={{ clipPath: tornPolygon(7, 2.5, 18) }}>
+    <p className="font-fraktur text-2xl text-center leading-none">The Daily Idea</p>
+    <p className="font-mono-board text-[8px] uppercase flex justify-between border-y border-current mt-1 py-0.5"><span>{item.caption}</span><span>Colombo, Nov 2026</span></p>
+    <h3 className="font-abril text-2xl leading-none mt-2">{item.title}</h3>
+    <div className="grid grid-cols-[1fr_70px] gap-2 mt-2"><p className="font-oldstd text-[9px] leading-snug line-clamp-5 columns-2 gap-2">{item.body}</p><div className="archive-halftone h-full" /></div>
+    <span className="archive-crease" />
     <span className="archive-stamp absolute bottom-3 right-3 text-xs font-bold px-2 py-1 -rotate-12">CONCEPT</span>
-  </div>;
+  </div></div>;
   if (item.kind === 'note') return <div className="archive-note h-full relative p-5">
     {tack}<h3 className="font-hand text-3xl leading-none font-bold">{item.title}</h3>
     <p className="font-hand text-2xl mt-4 leading-tight">{item.caption}</p>
     <ArrowUpRight size={20} className="absolute bottom-4 right-4 opacity-50" />
   </div>;
-  return <div className="archive-paper archive-index h-full relative p-5 pt-7">
+  return <div className="archive-paper stock-index archive-index h-full relative p-5 pt-7">
     <span className="archive-tape" /><span className="archive-tape archive-tape-right" />
     <p className="font-mono text-[10px] opacity-60">{item.caption}</p>
     <h3 className="font-hand text-3xl font-bold mt-1">{item.title}</h3>
@@ -67,6 +70,7 @@ export function PinnedItem({ item, pos, scale, reducedMotion, onMove, onOpen, on
   const x = useMotionValue(pos.x), y = useMotionValue(pos.y);
   const rx = useSpring(0), ry = useSpring(0);
   const [dragging, setDragging] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const gesture = useRef<{ id: number; cx: number; cy: number; x: number; y: number; moved: boolean } | null>(null);
   const preventClick = useRef(false);
   useEffect(() => { x.set(pos.x); y.set(pos.y); }, [pos.x, pos.y, x, y]);
@@ -74,14 +78,14 @@ export function PinnedItem({ item, pos, scale, reducedMotion, onMove, onOpen, on
     const g = gesture.current; if (!g || g.id !== e.pointerId) return;
     preventClick.current = g.moved;
     if (g.moved) { onMove(x.get(), y.get()); onSound('pin'); }
-    gesture.current = null; setDragging(false);
+    gesture.current = null; setDragging(false); setPressed(false);
   };
-  return <motion.div data-pin={item.id} role="button" tabIndex={0} aria-label={`Open ${item.title}`} className="archive-pin absolute focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary touch-none"
+  return <motion.div data-pin={item.id} data-pressed={pressed || undefined} data-lifted={dragging || undefined} role="button" tabIndex={0} aria-label={`Open ${item.title}`} className="archive-pin absolute focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary touch-none"
     style={{ x, y, width, height, rotate: item.rot, rotateX: rx, rotateY: ry, transformPerspective: 900, zIndex: dragging ? 30 : undefined }}
     whileHover={reducedMotion ? undefined : { scale: 1.035, zIndex: 20 }} animate={{ scale: dragging && !reducedMotion ? 1.06 : 1 }}
     onPointerDown={e => {
       e.stopPropagation(); if (e.button !== 0 || (e.target as HTMLElement).tagName === 'CANVAS') return;
-      e.currentTarget.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); preventClick.current = false;
+      e.currentTarget.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); preventClick.current = false; setPressed(true);
       gesture.current = { id: e.pointerId, cx: e.clientX, cy: e.clientY, x: x.get(), y: y.get(), moved: false };
     }}
     onPointerMove={e => {
