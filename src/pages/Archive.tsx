@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
-import { ArrowLeft, Crosshair, LayoutGrid, Lightbulb, List, Minus, Moon, Plus, RotateCcw, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Crosshair, FolderSearch, LayoutGrid, Lightbulb, List, Minus, Moon, Plus, RotateCcw, Sun, Volume2, VolumeX } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -14,6 +15,12 @@ import { DecorObject } from '@/components/archive/items/DecorItem';
 import { Atmosphere } from '@/components/archive/Atmosphere';
 import { useParallax } from '@/components/archive/hooks/useParallax';
 import { useNeonFlicker } from '@/components/archive/hooks/useNeonFlicker';
+import { EGGS, EggId, FINAL_NOTE, haptic, useCaseFiles } from '@/components/archive/useCaseFiles';
+import { PullCord } from '@/components/archive/PullCord';
+
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+const STAIN = DECOR.find(d => d.id === 'stain')!;
+const FACT = ITEMS.find(i => i.id === 'fact')!;
 
 const LAYER_SHIFT = [1.5, 3, 4.5, 6];
 const layerStyle = (z: number) => ({ transform: `translate3d(calc(var(--px, 0) * ${LAYER_SHIFT[z]}px), calc(var(--py, 0) * ${LAYER_SHIFT[z]}px), 0)` });
@@ -41,6 +48,58 @@ export default function Archive() {
   useParallax(view, !reduced && !listView);
   useNeonFlicker(frame, !reduced && lightsOn && !daylight);
   const close = useCallback(() => setOpen(null), []);
+  const files = useCaseFiles();
+  const [note, setNote] = useState<{ text: string; final?: boolean } | null>(null);
+  const [taps, setTaps] = useState<{ id: string; n: number }>({ id: '', n: 0 });
+  const [popped, setPopped] = useState<string | null>(null);
+  const [ripple, setRipple] = useState(false);
+  const [party, setParty] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [fogDone, setFogDone] = useState(false);
+  const [params] = useSearchParams();
+  const find = useCallback((id: EggId) => {
+    const count = files.discover(id);
+    if (!count) return;
+    haptic(count === files.total ? [20, 40, 20] as unknown as number : 15);
+    setNote(count === files.total ? { text: FINAL_NOTE, final: true } : { text: EGGS[id] });
+  }, [files]);
+  useEffect(() => { if (!note || note.final) return; const t = setTimeout(() => setNote(null), 4800); return () => clearTimeout(t); }, [note]);
+  const toggleLights = useCallback(() => { setLightsOn(v => !v); sound.play('pin'); haptic(); }, [sound]);
+  // Konami code and "hire" typed while the board has focus.
+  const typed = useRef<string[]>([]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.('input, textarea, [role="dialog"]')) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      typed.current = [...typed.current, k].slice(-10);
+      if (typed.current.join() === KONAMI.join()) { typed.current = []; setParty(true); find('konami'); setTimeout(() => setParty(false), 5000); }
+      const onBoard = view.current?.contains(document.activeElement);
+      if (onBoard && typed.current.slice(-4).join('') === 'hire') { setShake(true); find('hire'); sound.play('paper'); setTimeout(() => setShake(false), 1400); }
+    };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  }, [find, sound]);
+  // Lifting the "about me" note uncovers the note pinned beneath it.
+  const fact = positions.fact;
+  useEffect(() => { if (Math.hypot(fact.x - FACT.x, fact.y - FACT.y) > 140) find('under'); }, [fact.x, fact.y, find]);
+  useEffect(() => {
+    document.body.classList.add('archive-cursors');
+    console.log(`%c
+   _____  ___  ____  ___   ___  _  _  ___
+  |  _  || _ \\/ ___|| |_| ||_ _|| || || __|
+  | |_| ||   /| (__ |  _  | | | | \\/ || _|
+  |_| |_||_|_\\\\____||_| |_||___| \\__/ |___|
+
+  Poking around the source? You'd fit right in.
+  Contact poster → ${window.location.origin}/archive?focus=hire
+`, 'color:#ff6b5b;font-family:monospace');
+    return () => document.body.classList.remove('archive-cursors');
+  }, []);
+  const tapPin = (id: string) => {
+    if (popped) return;
+    sound.play('pin'); haptic(8);
+    const n = taps.id === id ? taps.n + 1 : 1;
+    if (n >= 5) { setPopped(id); setTaps({ id: '', n: 0 }); find('pop'); haptic(30); } else setTaps({ id, n });
+  };
   const openItem = (item: ArchiveItem) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     sound.play('pin'); setOpen(item);
@@ -85,7 +144,8 @@ export default function Archive() {
         </div>
       </div>
       <div className="flex justify-end gap-2 mt-3 pointer-events-auto w-fit ml-auto">
-        <Tool label={lightsOn ? 'Turn lights off' : 'Turn lights on'} pressed={!lightsOn} onClick={() => setLightsOn(v => !v)}><Lightbulb /></Tool>
+        <span role="status" className="archive-evidence font-elite text-xs uppercase self-center px-2 py-1">Case files found: {files.found.length}/{files.total}</span>
+        <Tool label={lightsOn ? 'Turn lights off' : 'Turn lights on'} pressed={!lightsOn} onClick={toggleLights}><Lightbulb /></Tool>
         <Tool label={listView ? 'Board view' : 'List view'} pressed={listView} onClick={() => setListView(v => !v)}>{listView ? <LayoutGrid /> : <List />}</Tool>
         {!listView && <><Tool label="Zoom out" onClick={() => camera.current?.zoomOut(0.25, reduced ? 0 : 180)}><Minus /></Tool><Tool label="Zoom in" onClick={() => camera.current?.zoomIn(0.25, reduced ? 0 : 180)}><Plus /></Tool><Tool label="Recenter board" onClick={recenter}><Crosshair /></Tool><Tool label="Reset pin positions" onClick={() => { setPositions(initialPositions()); recenter(); }}><RotateCcw /></Tool></>}
       </div>
@@ -95,26 +155,64 @@ export default function Archive() {
         {ITEMS.map(item => <Button key={item.id} variant="ghost" onClick={() => openItem(item)} className="archive-list-item w-full h-auto rounded-none text-left items-start justify-start whitespace-normal py-6 px-0 hover:bg-transparent hover:text-primary">
           <div><p className="font-mono text-xs text-primary uppercase">{item.status ?? 'Personal file'}</p><h2 className="text-2xl font-black mt-2">{item.title}</h2><p className="text-muted-foreground mt-2 leading-relaxed font-normal">{item.body}</p></div>
         </Button>)}
+        <div className="py-6"><p className="font-mono text-xs text-primary uppercase">Case files found: {files.found.length}/{files.total}</p>
+          <ul className="mt-3 space-y-1 font-hand text-2xl">{files.found.map(id => <li key={id}>{EGGS[id]}</li>)}</ul>
+          {files.found.length === files.total && <Link to="/archive/lost-and-found" className="inline-block mt-3 text-primary underline">Open the lost &amp; found</Link>}
+        </div>
       </div>
-    </section> : <div ref={view} className="absolute inset-0 board-texture touch-none" onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
-      <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(recenter)} onTransform={(_, state) => setScale(state.scale)}>
+    </section> : <div ref={view} tabIndex={0} role="region" aria-label="Archive board" aria-describedby="board-help" className={`absolute inset-0 board-texture touch-none focus-visible:outline-none ${party ? 'archive-party' : ''}`}
+      onKeyDown={e => {
+        if (e.target !== e.currentTarget || !e.key.startsWith('Arrow') || !camera.current) return;
+        e.preventDefault(); const s = camera.current.instance.transformState, d = 80;
+        camera.current.setTransform(s.positionX + (e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0), s.positionY + (e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0), s.scale, reduced ? 0 : 120);
+      }} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
+      <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(() => {
+          recenter();
+          if (params.get('focus')) setTimeout(() => { const pin = view.current?.querySelector<HTMLElement>(`[data-pin="${params.get('focus')}"]`); if (pin) { camera.current?.zoomToElement(pin, 1.2, reduced ? 0 : 600); pin.focus({ preventScroll: true }); } }, 300);
+        })} onTransform={(_, state) => {
+        setScale(state.scale);
+        const el = view.current; if (!el || state.scale < 2.4) return;
+        const cx = (el.clientWidth / 2 - state.positionX) / state.scale, cy = (el.clientHeight / 2 - state.positionY) / state.scale;
+        if ([[0, 0], [BOARD.width, 0], [0, BOARD.height], [BOARD.width, BOARD.height]].some(([x, y]) => Math.hypot(cx - x, cy - y) < 300)) find('zoom');
+      }}>
         <TransformComponent wrapperClass="archive-camera" contentClass="archive-board">
           <div className="relative" style={{ width: BOARD.width, height: BOARD.height }}>
-            {[0, 1, 2].map(z => <div key={z} className="absolute inset-0 pointer-events-none" style={layerStyle(z)}>{DECOR.filter(d => d.z === z).map(d => <DecorObject key={d.id} d={d} />)}</div>)}
+            {[0, 1, 2].map(z => <div key={z} className="absolute inset-0 pointer-events-none" style={layerStyle(z)}>{DECOR.filter(d => d.z === z).map(d => <DecorObject key={d.id} d={d} />)}
+              {z === STAIN.z && <button type="button" aria-label="Coffee ring stain" data-ripple={ripple || undefined} className="archive-egg archive-stain-egg absolute pointer-events-auto rounded-full" style={{ left: STAIN.x, top: STAIN.y, width: STAIN.w, height: STAIN.h }}
+                onClick={() => { setRipple(false); requestAnimationFrame(() => setRipple(true)); sound.play('paper'); haptic(); find('stain'); }}>
+                <span className="archive-ripple" /><span className="archive-ripple" style={{ animationDelay: '.18s' }} />
+                {ripple && <span className="archive-stain-note font-hand">4 cups, 1 bug.</span>}
+              </button>}
+            </div>)}
+            <p aria-hidden="true" className="absolute font-hand archive-micro" style={{ left: BOARD.width - 96, top: BOARD.height - 22 }}>you zoomed all the way in. respect.</p>
             <div className="absolute inset-0" style={layerStyle(3)}>
             <svg className="absolute inset-0 overflow-visible pointer-events-none archive-strings" width={BOARD.width} height={BOARD.height} aria-hidden="true">
               {CONNECTIONS.map(([a, b]) => { const [x1, y1] = center(a), [x2, y2] = center(b); return <path key={a+b} d={`M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+70} ${x2},${y2}`} />; })}
             </svg>
-            {ITEMS.map(item => <PinnedItem key={item.id} item={item} pos={positions[item.id]} scale={scale} reducedMotion={reduced} onOpen={() => openItem(item)} onMove={(x, y) => setPositions(p => ({ ...p, [item.id]: { x, y } }))} onSound={sound.play} onNavigate={key => navigatePin(item.id, key)} />)}
+            <div className="archive-note archive-under absolute p-4" style={{ left: FACT.x + 20, top: FACT.y + 20, width: 180, height: 160, transform: 'rotate(-3deg)' }} aria-hidden={Math.hypot(fact.x - FACT.x, fact.y - FACT.y) <= 140}>
+              <p className="font-hand text-2xl leading-tight">psst. the best ideas hide under other ideas.</p>
+            </div>
+            {ITEMS.map(item => <PinnedItem key={item.id} item={item} popped={popped === item.id} onTack={() => tapPin(item.id)} onRepin={() => { setPopped(null); sound.play('pin'); haptic(); }} shaking={shake && item.id === 'hire'} fogDone={item.id === 'photo' ? fogDone : undefined} onFogDone={() => { if (!fogDone) { setFogDone(true); find('fog'); } }} pos={positions[item.id]} scale={scale} reducedMotion={reduced} onOpen={() => openItem(item)} onMove={(x, y) => setPositions(p => ({ ...p, [item.id]: { x, y } }))} onSound={sound.play} onNavigate={key => navigatePin(item.id, key)} />)}
             <div className="absolute inset-0 pointer-events-none">{DECOR.filter(d => d.z === 3).map(d => <DecorObject key={d.id} d={d} />)}</div>
             </div>
           </div>
         </TransformComponent>
       </TransformWrapper>
+      <p id="board-help" className="sr-only">Arrow keys pan the board when it is focused. Tab to a paper, Enter opens it, arrows jump between papers, Shift plus arrows moves it, P presses its pin, R re-pins, F clears fog on the portrait.</p>
+      {party && !reduced && <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-20 overflow-hidden">{Array.from({ length: 9 }, (_, i) => <span key={i} className="archive-drift archive-paper stock-newsprint" style={{ top: `${8 + i * 10}%`, animationDelay: `${(i % 4) * 0.35}s`, animationDuration: `${3.6 + (i % 3) * 0.6}s`, rotate: `${i * 23}deg` }} />)}</div>}
       <Atmosphere lightsOn={lightsOn} daylight={daylight} reduced={reduced} />
       {!lightsOn && <div className="archive-flashlight absolute inset-0 pointer-events-none z-20" style={{ '--beam-x': beam.x, '--beam-y': beam.y } as React.CSSProperties} />}
     </div>}
-    <div ref={frame} className="neon-frame pointer-events-none absolute inset-2 sm:inset-4 rounded-lg z-30" />
+    <div ref={frame} className={`neon-frame pointer-events-none absolute inset-2 sm:inset-4 rounded-lg z-30 ${party ? 'neon-cycle' : ''}`} />
+    <PullCord lightsOn={lightsOn} reduced={reduced} onPull={() => { toggleLights(); find('cord'); }} />
+    <footer className="absolute bottom-4 sm:bottom-6 inset-x-0 z-40 flex justify-center pointer-events-none">
+      <button type="button" aria-pressed={!lightsOn} onClick={toggleLights} className="archive-night pointer-events-auto font-hand text-xl px-3">Best seen at night</button>
+    </footer>
+    <AnimatePresence>{note && <motion.div key={note.text} role="status" initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} exit={{ opacity: 0, y: 10 }} className="archive-note archive-egg-note fixed z-[45] left-1/2 bottom-16 -translate-x-1/2 p-4 pr-9 max-w-xs">
+      <p className="font-hand text-2xl leading-tight">{note.text}</p>
+      {note.final && <Link to="/archive/lost-and-found" className="font-hand text-xl underline mt-2 inline-block">open the lost &amp; found →</Link>}
+      <button type="button" aria-label="Dismiss note" className="absolute top-1 right-2 font-hand text-xl" onClick={() => setNote(null)}>×</button>
+    </motion.div>}</AnimatePresence>
     <AnimatePresence onExitComplete={() => opener.current?.focus({ preventScroll: true })}>{open && <DetailOverlay item={open} reducedMotion={reduced} onClose={close} onVisit={visit} />}</AnimatePresence>
   </main>;
 }
