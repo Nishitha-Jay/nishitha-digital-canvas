@@ -22,12 +22,12 @@ export function useArchiveSound() {
         const data = buffer.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
         const source = ctx.createBufferSource(); source.buffer = buffer;
-        const filter = ctx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 2200;
+        const filter = ctx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = [1700, 2200, 2900][Math.floor(Math.random() * 3)];
         const gain = ctx.createGain(); gain.gain.value = 0.015;
         source.connect(filter).connect(gain).connect(ctx.destination); source.start();
       } else {
         const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.frequency.setValueAtTime(650, ctx.currentTime);
+        osc.frequency.setValueAtTime([560, 650, 780][Math.floor(Math.random() * 3)], ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.07);
         gain.gain.setValueAtTime(0.035, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
