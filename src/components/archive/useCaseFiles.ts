@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 export const EGGS = {
   zoom: 'you zoomed all the way in. respect.',
@@ -26,17 +26,14 @@ export function readCaseFiles(): EggId[] {
 
 export function useCaseFiles() {
   const [found, setFound] = useState<EggId[]>(readCaseFiles);
-  /** Returns true only the first time an egg is found. */
+  const ref = useRef(found);
+  /** Returns the new count the first time an egg is found, otherwise 0. */
   const discover = useCallback((id: EggId) => {
-    let isNew = false;
-    setFound(prev => {
-      if (prev.includes(id)) return prev;
-      isNew = true;
-      const next = [...prev, id];
-      try { window.localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* keep in memory only */ }
-      return next;
-    });
-    return isNew || !readCaseFiles().includes(id);
+    if (ref.current.includes(id)) return 0;
+    const next = [...ref.current, id];
+    ref.current = next; setFound(next);
+    try { window.localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* keep in memory only */ }
+    return next.length;
   }, []);
   return { found, discover, total: EGG_IDS.length };
 }
