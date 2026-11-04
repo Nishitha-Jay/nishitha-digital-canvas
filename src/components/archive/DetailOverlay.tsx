@@ -29,6 +29,7 @@ export function DetailOverlay({ item, reducedMotion, onClose, onVisit }: { item:
       {item.image && <img src={item.image} alt={item.title} className="w-full max-h-64 object-contain mt-5" />}
       <p id={`body-${item.id}`} className="mt-5 leading-relaxed">{item.body}</p>
       {item.stack && <ul className="flex flex-wrap gap-2 mt-6">{item.stack.map(s => <li key={s} className="text-xs font-mono border border-current/25 px-2 py-1">{s}</li>)}</ul>}
+      {item.links && <ul className="flex flex-wrap gap-2 mt-6">{item.links.map(l => <li key={l.label}><Button asChild variant="outline"><a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{l.label}</a></Button></li>)}</ul>}
       {item.href && <Button className="mt-7" onClick={() => onVisit(item.href ?? '/')}><ArrowUpRight /> View portfolio</Button>}
     </motion.div>
   </motion.div>;
