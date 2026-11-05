@@ -60,7 +60,7 @@ export default function Archive() {
   const find = useCallback((id: EggId) => {
     const count = files.discover(id);
     if (!count) return;
-    haptic(count === files.total ? [20, 40, 20] as unknown as number : 15);
+    haptic(count === files.total ? [20, 40, 20] : 15);
     setNote(count === files.total ? { text: FINAL_NOTE, final: true } : { text: EGGS[id] });
   }, [files]);
   useEffect(() => { if (!note || note.final) return; const t = setTimeout(() => setNote(null), 4800); return () => clearTimeout(t); }, [note]);
@@ -163,7 +163,7 @@ export default function Archive() {
     </section> : <div ref={view} tabIndex={0} role="region" aria-label="Archive board" aria-describedby="board-help" className={`absolute inset-0 board-texture touch-none focus-visible:outline-none ${party ? 'archive-party' : ''}`}
       onKeyDown={e => {
         if (e.target !== e.currentTarget || !e.key.startsWith('Arrow') || !camera.current) return;
-        e.preventDefault(); const s = camera.current.instance.transformState, d = 80;
+        e.preventDefault(); const s = camera.current.state, d = 80;
         camera.current.setTransform(s.positionX + (e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0), s.positionY + (e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0), s.scale, reduced ? 0 : 120);
       }} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
       <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(() => {
@@ -185,7 +185,7 @@ export default function Archive() {
               </button>}
             </div>)}
             <p aria-hidden="true" className="absolute font-hand archive-micro" style={{ left: BOARD.width - 96, top: BOARD.height - 22 }}>you zoomed all the way in. respect.</p>
-            <div className="absolute inset-0" style={layerStyle(3)}>
+            <div className="absolute inset-0 pointer-events-none" style={layerStyle(3)}>
             <svg className="absolute inset-0 overflow-visible pointer-events-none archive-strings" width={BOARD.width} height={BOARD.height} aria-hidden="true">
               {CONNECTIONS.map(([a, b]) => { const [x1, y1] = center(a), [x2, y2] = center(b); return <path key={a+b} d={`M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+70} ${x2},${y2}`} />; })}
             </svg>
@@ -208,7 +208,7 @@ export default function Archive() {
     <footer className="absolute bottom-4 sm:bottom-6 inset-x-0 z-40 flex justify-center pointer-events-none">
       <button type="button" aria-pressed={!lightsOn} onClick={toggleLights} className="archive-night pointer-events-auto font-hand text-xl px-3">Best seen at night</button>
     </footer>
-    <AnimatePresence>{note && <motion.div key={note.text} role="status" initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} exit={{ opacity: 0, y: 10 }} className="archive-note archive-egg-note fixed z-[45] left-1/2 bottom-16 -translate-x-1/2 p-4 pr-9 max-w-xs">
+    <AnimatePresence>{note && <motion.div key={note.text} role="status" initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} exit={{ opacity: 0, y: 10 }} style={{ position: "fixed", left: "calc(50% - 10rem)", bottom: "4.5rem" }} className="archive-note archive-egg-note z-[45] w-80 p-4 pr-9">
       <p className="font-hand text-2xl leading-tight">{note.text}</p>
       {note.final && <Link to="/archive/lost-and-found" className="font-hand text-xl underline mt-2 inline-block">open the lost &amp; found →</Link>}
       <button type="button" aria-label="Dismiss note" className="absolute top-1 right-2 font-hand text-xl" onClick={() => setNote(null)}>×</button>
