@@ -208,7 +208,7 @@ export default function Archive() {
     <footer className="absolute bottom-4 sm:bottom-6 inset-x-0 z-40 flex justify-center pointer-events-none">
       <button type="button" aria-pressed={!lightsOn} onClick={toggleLights} className="archive-night pointer-events-auto font-hand text-xl px-3">Best seen at night</button>
     </footer>
-    <AnimatePresence>{note && <motion.div key={note.text} role="status" initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} exit={{ opacity: 0, y: 10 }} className="archive-note archive-egg-note fixed z-[45] left-1/2 bottom-16 -translate-x-1/2 p-4 pr-9 max-w-xs">
+    <AnimatePresence>{note && <motion.div key={note.text} role="status" initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} exit={{ opacity: 0, y: 10 }} style={{ position: "fixed", left: "calc(50% - 10rem)", bottom: "4.5rem" }} className="archive-note archive-egg-note z-[45] w-80 p-4 pr-9">
       <p className="font-hand text-2xl leading-tight">{note.text}</p>
       {note.final && <Link to="/archive/lost-and-found" className="font-hand text-xl underline mt-2 inline-block">open the lost &amp; found →</Link>}
       <button type="button" aria-label="Dismiss note" className="absolute top-1 right-2 font-hand text-xl" onClick={() => setNote(null)}>×</button>
