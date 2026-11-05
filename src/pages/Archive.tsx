@@ -163,7 +163,7 @@ export default function Archive() {
     </section> : <div ref={view} tabIndex={0} role="region" aria-label="Archive board" aria-describedby="board-help" className={`absolute inset-0 board-texture touch-none focus-visible:outline-none ${party ? 'archive-party' : ''}`}
       onKeyDown={e => {
         if (e.target !== e.currentTarget || !e.key.startsWith('Arrow') || !camera.current) return;
-        e.preventDefault(); const s = camera.current.instance.transformState, d = 80;
+        e.preventDefault(); const s = camera.current.state, d = 80;
         camera.current.setTransform(s.positionX + (e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0), s.positionY + (e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0), s.scale, reduced ? 0 : 120);
       }} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
       <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(() => {
