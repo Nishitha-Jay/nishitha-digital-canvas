@@ -558,3 +558,4 @@ body.archive-cursors #cursor-canvas, body.archive-cursors .cursor-main, body.arc
 .archive-cord-line { width: 2px; background: linear-gradient(hsl(var(--paper-ink) / .2), hsl(40 10% 60%)); }
 .archive-cord-knob { width: 14px; height: 22px; border-radius: 6px 6px 8px 8px; background: radial-gradient(circle at 35% 30%, hsl(40 30% 85%), hsl(35 25% 45%)); box-shadow: 1px 3px 4px hsl(0 0% 0% / .5); }
 @media (prefers-reduced-motion: reduce) { .neon-cycle { animation: none !important; filter: hue-rotate(120deg); } }
+.archive-pin, .archive-under[aria-hidden="false"] { pointer-events: auto; }

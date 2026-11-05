@@ -185,7 +185,7 @@ export default function Archive() {
               </button>}
             </div>)}
             <p aria-hidden="true" className="absolute font-hand archive-micro" style={{ left: BOARD.width - 96, top: BOARD.height - 22 }}>you zoomed all the way in. respect.</p>
-            <div className="absolute inset-0" style={layerStyle(3)}>
+            <div className="absolute inset-0 pointer-events-none" style={layerStyle(3)}>
             <svg className="absolute inset-0 overflow-visible pointer-events-none archive-strings" width={BOARD.width} height={BOARD.height} aria-hidden="true">
               {CONNECTIONS.map(([a, b]) => { const [x1, y1] = center(a), [x2, y2] = center(b); return <path key={a+b} d={`M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+70} ${x2},${y2}`} />; })}
             </svg>
