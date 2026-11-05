@@ -60,7 +60,7 @@ export default function Archive() {
   const find = useCallback((id: EggId) => {
     const count = files.discover(id);
     if (!count) return;
-    haptic(count === files.total ? [20, 40, 20] as unknown as number : 15);
+    haptic(count === files.total ? [20, 40, 20] : 15);
     setNote(count === files.total ? { text: FINAL_NOTE, final: true } : { text: EGGS[id] });
   }, [files]);
   useEffect(() => { if (!note || note.final) return; const t = setTimeout(() => setNote(null), 4800); return () => clearTimeout(t); }, [note]);

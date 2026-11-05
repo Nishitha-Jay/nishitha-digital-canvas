@@ -38,4 +38,4 @@ export function useCaseFiles() {
   return { found, discover, total: EGG_IDS.length };
 }
 
-export const haptic = (ms = 12) => { try { navigator.vibrate?.(ms); } catch { /* unsupported */ } };
+export const haptic = (ms: number | number[] = 12) => { try { navigator.vibrate?.(ms); } catch { /* unsupported */ } };
