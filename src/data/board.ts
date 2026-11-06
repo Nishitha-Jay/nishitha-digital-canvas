@@ -20,6 +20,16 @@ export const ITEMS: ArchiveItem[] = [
 export const SIZE: Record<Kind, [number, number]> = { polaroid: [230, 280], clipping: [270, 235], note: [220, 200], card: [280, 220], photo: [230, 290], poster: [180, 250] };
 export const CONNECTIONS: [string, string][] = [['survey', 'skills'], ['shop', 'soon'], ['portfolio', 'fact'], ['fact', 'photo'], ['photo', 'hire']];
 export const BOARD = { width: 1440, height: 820 };
+/** Guided tour, in story order. Captions are placeholder copy written for the tour. */
+export const TOUR: { id: string; label: string; caption: string }[] = [
+  { id: 'fact', label: 'Hello', caption: 'Hi, I’m Nishitha — an IT undergrad and BCS member who likes turning ideas into things people can use.' },
+  { id: 'skills', label: 'The stack', caption: 'These are the tools I reach for: React and TypeScript up front, PHP and MySQL behind the scenes.' },
+  { id: 'survey', label: 'Case file 01', caption: 'A concept: a survey builder that helps small businesses actually understand their customers.' },
+  { id: 'shop', label: 'Case file 02', caption: 'Another concept: taking a local store online, from product pages to a simple checkout.' },
+  { id: 'portfolio', label: 'This portfolio', caption: 'And this — the live site you’re standing in. The archive is its playful side.' },
+  { id: 'soon', label: 'Workbench', caption: 'Something new is on the workbench. Real results will be pinned here when they’re ready.' },
+  { id: 'hire', label: 'Contact', caption: 'Like what you see? Tear a tab off the poster and say hi.' },
+];
 /* ── Decorative wall objects (non-interactive, aria-hidden) ── */
 export type DecorType = 'photo' | 'scrap' | 'headline' | 'ticket' | 'receipt' | 'stain' | 'paperclip' | 'stamp' | 'arrow' | 'circle' | 'grid' | 'washi' | 'tape' | 'pins' | 'sinhala';
 export interface DecorItem { id: string; type: DecorType; x: number; y: number; w: number; h: number; rot: number; z: 0 | 1 | 2 | 3; seed: number; text?: string; image?: string; }
