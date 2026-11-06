@@ -91,6 +91,7 @@ export default function Archive() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.('input, textarea, [role="dialog"]')) return;
+      if (!(e.target as HTMLElement)?.closest?.('[data-tour-bar]')) setTour(t => t && t.playing ? { ...t, playing: false } : t);
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       typed.current = [...typed.current, k].slice(-10);
       if (typed.current.join() === KONAMI.join()) { typed.current = []; setParty(true); find('konami'); setTimeout(() => setParty(false), 5000); }
@@ -198,7 +199,7 @@ export default function Archive() {
     if (!item || !p) return [0, 0];
     return [p.x + SIZE[item.kind][0] / 2, p.y + 5];
   };
-  return <main className={`archive-page fixed inset-0 overflow-hidden text-foreground select-none ${lightsOn ? '' : 'neon-off'}`}>
+  return <main className={`archive-page fixed inset-0 overflow-hidden text-foreground select-none ${lightsOn ? '' : 'neon-off'} ${intro ? 'archive-intro-active' : ''}`}>
     <header className="absolute inset-x-0 top-0 z-40 pointer-events-none p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <Button variant="outline" aria-label="Home" className="archive-tool pointer-events-auto" onClick={() => visit('/')}><ArrowLeft /><span className="hidden min-[360px]:inline">Home</span></Button>
@@ -230,7 +231,7 @@ export default function Archive() {
         if (e.target !== e.currentTarget || !e.key.startsWith('Arrow') || !camera.current) return;
         e.preventDefault(); const s = camera.current.state, d = 80;
         camera.current.setTransform(s.positionX + (e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0), s.positionY + (e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0), s.scale, reduced ? 0 : 120);
-      }} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
+      }} onPointerDownCapture={() => setTour(t => t && t.playing ? { ...t, playing: false } : t)} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
       <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }}
         onPanningStart={userTookCamera} onWheelStart={userTookCamera} onPinchingStart={userTookCamera}
         onInit={() => requestAnimationFrame(() => {
