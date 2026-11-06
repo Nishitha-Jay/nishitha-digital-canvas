@@ -17,6 +17,17 @@ import { useParallax } from '@/components/archive/hooks/useParallax';
 import { useNeonFlicker } from '@/components/archive/hooks/useNeonFlicker';
 import { EGGS, EggId, FINAL_NOTE, haptic, useCaseFiles } from '@/components/archive/useCaseFiles';
 import { PullCord } from '@/components/archive/PullCord';
+import { CamTarget, useCamera } from '@/components/archive/hooks/useCamera';
+import { CameraIntro } from '@/components/archive/CameraIntro';
+import { TourBar } from '@/components/archive/GuidedTour';
+import { MiniMap } from '@/components/archive/MiniMap';
+import { TOUR } from '@/data/board';
+import { Footprints } from 'lucide-react';
+
+const INTRO_KEY = 'archive-intro-seen';
+const introSeen = () => { try { return sessionStorage.getItem(INTRO_KEY) === '1'; } catch { return true; } };
+const markIntro = () => { try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* storage blocked */ } };
+const STOP_MS = 3800;
 
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 const STAIN = DECOR.find(d => d.id === 'stain')!;
@@ -57,6 +68,16 @@ export default function Archive() {
   const [shake, setShake] = useState(false);
   const [fogDone, setFogDone] = useState(false);
   const [params] = useSearchParams();
+  const { flyTo, cancel } = useCamera(camera, reduced);
+  const [cam, setCam] = useState({ x: 0, y: 0, scale: 1 });
+  const [viewSize, setViewSize] = useState({ w: 1280, h: 800 });
+  const [fitScale, setFitScale] = useState(0.75);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [intro, setIntro] = useState(() => !reduced && !params.get('focus') && !introSeen());
+  const [tour, setTour] = useState<{ index: number; playing: boolean } | null>(null);
+  const camRaf = useRef(0);
+  const lod = cam.scale < fitScale * 1.3 ? 'overview' : cam.scale < fitScale * 2.1 ? 'cluster' : 'item';
+  const breathing = !reduced && !focusId && !tour && !intro && lod === 'overview';
   const find = useCallback((id: EggId) => {
     const count = files.discover(id);
     if (!count) return;
@@ -100,23 +121,67 @@ export default function Archive() {
     const n = taps.id === id ? taps.n + 1 : 1;
     if (n >= 5) { setPopped(id); setTaps({ id: '', n: 0 }); find('pop'); haptic(30); } else setTaps({ id, n });
   };
-  const openItem = (item: ArchiveItem) => {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    sound.play('pin'); setOpen(item);
-  };
-  useEffect(() => { sound.setHum(lightsOn); }, [lightsOn, sound.setHum]);
-  const visit = (to: string) => { sound.play('pin'); window.dispatchEvent(new CustomEvent('page-transition', { detail: { to, label: 'Returning Home' } })); };
-  const recenter = useCallback(() => {
-    const el = view.current; if (!el || !camera.current) return;
+  const fitTarget = useCallback((): CamTarget | null => {
+    const el = view.current; if (!el) return null;
     const availableHeight = el.clientHeight - 140;
     const fit = Math.min(1, (el.clientWidth - 48) / BOARD.width, availableHeight / BOARD.height);
     // Touch screens start with readable pins; the full-board fit is still available through zoom-out.
     const z = el.clientWidth < 640 ? Math.max(0.55, fit) : Math.max(0.24, fit);
     const x = el.clientWidth < 640 ? 20 : (el.clientWidth - BOARD.width * z) / 2;
     const y = el.clientWidth < 640 ? 130 : Math.max(120, (el.clientHeight - BOARD.height * z) / 2);
-    camera.current.setTransform(x, y, z, reduced ? 0 : 220);
-  }, [reduced]);
-  useEffect(() => { window.addEventListener('resize', recenter); return () => window.removeEventListener('resize', recenter); }, [recenter]);
+    setFitScale(z); setViewSize({ w: el.clientWidth, h: el.clientHeight });
+    return { x, y, scale: z };
+  }, []);
+  /** Camera target that centres a board point at a given zoom. */
+  const pointTarget = useCallback((bx: number, by: number, scale: number): CamTarget => {
+    const el = view.current!;
+    return { x: el.clientWidth / 2 - bx * scale, y: el.clientHeight / 2 + 30 - by * scale, scale };
+  }, []);
+  const flyToItem = useCallback((id: string, opts: { scale?: number; duration?: number } = {}) => {
+    const item = ITEMS.find(i => i.id === id), el = view.current; if (!item || !el) return;
+    const p = positions[id], [w, h] = SIZE[item.kind];
+    const scale = opts.scale ?? Math.min(1.5, (el.clientWidth * 0.5) / w, (el.clientHeight * 0.5) / h);
+    setFocusId(id);
+    void flyTo(pointTarget(p.x + w / 2, p.y + h / 2, scale), { duration: opts.duration });
+  }, [positions, flyTo, pointTarget]);
+  const openItem = (item: ArchiveItem) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    sound.play('pin'); setOpen(item);
+    if (!listView) flyToItem(item.id);
+  };
+  /** Any direct camera input breaks focus and pauses a running tour. */
+  const userTookCamera = useCallback(() => {
+    cancel(); setFocusId(null);
+    setTour(t => t && t.playing ? { ...t, playing: false } : t);
+  }, [cancel]);
+  // Tour driver: fly to the current stop, then advance after a few seconds.
+  useEffect(() => {
+    if (!tour) return;
+    if (tour.playing) flyToItem(TOUR[tour.index].id);
+    if (!tour.playing) return;
+    const t = setTimeout(() => setTour(cur => {
+      if (!cur) return cur;
+      return cur.index + 1 < TOUR.length ? { ...cur, index: cur.index + 1 } : { ...cur, playing: false };
+    }), STOP_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tour?.index, tour?.playing]);
+  const startTour = () => { setOpen(null); setListView(false); setTour({ index: 0, playing: true }); };
+  const exitTour = () => { setTour(null); recenter(); };
+  const finishIntro = useCallback(() => {
+    markIntro(); setIntro(false);
+    const t = fitTarget(); if (t) void flyTo(t, { duration: 0.9 });
+  }, [fitTarget, flyTo]);
+  useEffect(() => { sound.setHum(lightsOn); }, [lightsOn, sound.setHum]);
+  const visit = (to: string) => { sound.play('pin'); window.dispatchEvent(new CustomEvent('page-transition', { detail: { to, label: 'Returning Home' } })); };
+  function recenter(duration?: number) {
+    const t = fitTarget(); if (!t) return;
+    setFocusId(null); void flyTo(t, { duration });
+  }
+  useEffect(() => {
+    const onResize = () => { const t = fitTarget(); if (t && !focusId) void flyTo(t, { duration: 0 }); };
+    window.addEventListener('resize', onResize); return () => window.removeEventListener('resize', onResize);
+  }, [fitTarget, flyTo, focusId]);
   const navigatePin = (id: string, key: string) => {
     const current = positions[id]; if (!current) return;
     const axis = key === 'ArrowLeft' || key === 'ArrowRight' ? 'x' : 'y';
@@ -126,7 +191,7 @@ export default function Archive() {
     if (!next) return;
     const pin = view.current?.querySelector<HTMLElement>(`[data-pin="${next.id}"]`);
     pin?.focus({ preventScroll: true });
-    if (pin && camera.current) camera.current.zoomToElement(pin, Math.max(scale, 0.65), reduced ? 0 : 200);
+    flyToItem(next.id, { scale: Math.max(scale, 0.65) });
   };
   const center = (id: string) => {
     const item = ITEMS.find(i => i.id === id), p = positions[id];
