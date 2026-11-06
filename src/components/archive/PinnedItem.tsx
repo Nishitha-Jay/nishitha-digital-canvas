@@ -45,14 +45,14 @@ export function ItemFace({ item, fogDone, onFogDone }: { item: ArchiveItem; fogD
   if (item.kind === 'polaroid' || item.kind === 'photo') return <div className="archive-paper stock-photo archive-polaroid h-full relative p-3 pb-12">
     {item.kind === 'polaroid' && <span className="archive-curl" />}
     {tack}
-    {item.kind === 'photo' ? <FoggedPhoto item={item} done={fogDone} onDone={onFogDone} /> : item.image ? <div className="archive-photo"><img src={item.image} alt="Your portfolio home page" draggable={false} className="h-full w-full object-cover object-top" /></div> : <div className="archive-concept-photo flex flex-col items-center justify-center gap-3"><MessageSquare size={48} strokeWidth={1} /><span className="font-mono text-xs uppercase">Concept sketch / 01</span><div className="w-3/4 space-y-2"><i className="block h-2 bg-primary/30" /><i className="block h-2 w-2/3 bg-primary/20" /></div></div>}
-    <p className="font-hand text-xl absolute bottom-3 left-4 right-3 leading-tight">{item.caption}</p>
+    {item.kind === 'photo' ? <FoggedPhoto item={item} done={fogDone} onDone={onFogDone} /> : item.image ? <div className="archive-photo"><img src={item.image} alt="Your portfolio home page" draggable={false} className="h-full w-full object-cover object-top" /></div> : <div className="archive-concept-photo flex flex-col items-center justify-center gap-3"><MessageSquare size={48} strokeWidth={1} /><span className="archive-lod-item font-mono text-xs uppercase">Concept sketch / 01</span><div className="w-3/4 space-y-2"><i className="block h-2 bg-primary/30" /><i className="block h-2 w-2/3 bg-primary/20" /></div></div>}
+    <p className="archive-lod-item font-hand text-xl absolute bottom-3 left-4 right-3 leading-tight">{item.caption}</p>
   </div>;
   if (item.kind === 'clipping') return <div className="archive-shadow h-full relative"><span className="archive-tape z-10" /><div className="archive-paper stock-newsprint h-full relative p-4" style={{ clipPath: tornPolygon(7, 2.5, 18) }}>
     <p className="font-fraktur text-2xl text-center leading-none">The Daily Idea</p>
-    <p className="font-mono-board text-[8px] uppercase flex justify-between border-y border-current mt-1 py-0.5"><span>{item.caption}</span><span>Colombo, Nov 2026</span></p>
+    <p className="archive-lod-cluster font-mono-board text-[8px] uppercase flex justify-between border-y border-current mt-1 py-0.5"><span>{item.caption}</span><span>Colombo, Nov 2026</span></p>
     <h3 className="font-abril text-2xl leading-none mt-2">{item.title}</h3>
-    <div className="grid grid-cols-[1fr_70px] gap-2 mt-2"><p className="font-oldstd text-[9px] leading-snug line-clamp-5 columns-2 gap-2">{item.body}</p><div className="archive-halftone h-full" /></div>
+    <div className="grid grid-cols-[1fr_70px] gap-2 mt-2"><p className="archive-lod-item font-oldstd text-[9px] leading-snug line-clamp-5 columns-2 gap-2">{item.body}</p><div className="archive-halftone h-full" /></div>
     <span className="archive-crease" />
     <span className="archive-stamp absolute bottom-3 right-3 text-xs font-bold px-2 py-1 -rotate-12">CONCEPT</span>
   </div></div>;
@@ -60,19 +60,19 @@ export function ItemFace({ item, fogDone, onFogDone }: { item: ArchiveItem; fogD
     {tack}
     <p className="font-elite text-[10px] uppercase tracking-widest opacity-70">now accepting</p>
     <h3 className="font-abril text-5xl leading-[0.85] mt-1 text-primary">HIRE<br />ME</h3>
-    <p className="font-hand text-xl leading-tight mt-2">{item.caption}</p>
-    <div className="archive-tabs mt-auto flex">{item.links?.map((l, i) => <span key={l.label} className="archive-tab font-mono-board text-[8px] uppercase" style={{ animationDelay: `${i * 60}ms` }}>{l.label}</span>)}</div>
+    <p className="archive-lod-item font-hand text-xl leading-tight mt-2">{item.caption}</p>
+    <div className="archive-lod-cluster archive-tabs mt-auto flex">{item.links?.map((l, i) => <span key={l.label} className="archive-tab font-mono-board text-[8px] uppercase" style={{ animationDelay: `${i * 60}ms` }}>{l.label}</span>)}</div>
   </div>;
   if (item.kind === 'note') return <div className="archive-note h-full relative p-5">
     {tack}<h3 className="font-hand text-3xl leading-none font-bold">{item.title}</h3>
-    <p className="font-hand text-2xl mt-4 leading-tight">{item.caption}</p>
+    <p className="archive-lod-item font-hand text-2xl mt-4 leading-tight">{item.caption}</p>
     <ArrowUpRight size={20} className="absolute bottom-4 right-4 opacity-50" />
   </div>;
   return <div className="archive-paper stock-index archive-index h-full relative p-5 pt-7">
     <span className="archive-tape" /><span className="archive-tape archive-tape-right" />
-    <p className="font-mono text-[10px] opacity-60">{item.caption}</p>
+    <p className="archive-lod-cluster font-mono text-[10px] opacity-60">{item.caption}</p>
     <h3 className="font-hand text-3xl font-bold mt-1">{item.title}</h3>
-    <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3">{item.stack?.map(s => <span key={s} className="font-hand text-xl border-b border-primary/40">{s}</span>)}</div>
+    <div className="archive-lod-cluster flex flex-wrap gap-x-3 gap-y-1 mt-3">{item.stack?.map(s => <span key={s} className="font-hand text-xl border-b border-primary/40">{s}</span>)}</div>
     <Code2 size={16} className="absolute bottom-3 right-4 opacity-50" />
   </div>;
 }
