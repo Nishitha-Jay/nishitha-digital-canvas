@@ -212,7 +212,7 @@ export default function Archive() {
         <span role="status" className="archive-evidence font-elite text-xs uppercase self-center px-2 py-1">Case files found: {files.found.length}/{files.total}</span>
         <Tool label={lightsOn ? 'Turn lights off' : 'Turn lights on'} pressed={!lightsOn} onClick={toggleLights}><Lightbulb /></Tool>
         <Tool label={listView ? 'Board view' : 'List view'} pressed={listView} onClick={() => setListView(v => !v)}>{listView ? <LayoutGrid /> : <List />}</Tool>
-        {!listView && <><Tool label="Zoom out" onClick={() => camera.current?.zoomOut(0.25, reduced ? 0 : 180)}><Minus /></Tool><Tool label="Zoom in" onClick={() => camera.current?.zoomIn(0.25, reduced ? 0 : 180)}><Plus /></Tool><Tool label="Recenter board" onClick={recenter}><Crosshair /></Tool><Tool label="Reset pin positions" onClick={() => { setPositions(initialPositions()); recenter(); }}><RotateCcw /></Tool></>}
+        {!listView && <><Tool label="Zoom out" onClick={() => camera.current?.zoomOut(0.25, reduced ? 0 : 180)}><Minus /></Tool><Tool label="Zoom in" onClick={() => camera.current?.zoomIn(0.25, reduced ? 0 : 180)}><Plus /></Tool><Tool label="Recenter board" onClick={() => recenter()}><Crosshair /></Tool><Tool label={tour ? 'Exit tour' : 'Walk me through'} pressed={Boolean(tour)} onClick={tour ? exitTour : startTour}><Footprints /></Tool><Tool label="Reset pin positions" onClick={() => { setPositions(initialPositions()); recenter(); }}><RotateCcw /></Tool></>}
       </div>
     </header>
     {listView ? <section aria-label="Archive list" className="archive-list h-full overflow-y-auto pt-36 pb-10 px-6 sm:px-10">
@@ -231,18 +231,29 @@ export default function Archive() {
         e.preventDefault(); const s = camera.current.state, d = 80;
         camera.current.setTransform(s.positionX + (e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0), s.positionY + (e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0), s.scale, reduced ? 0 : 120);
       }} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
-      <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }} onInit={() => requestAnimationFrame(() => {
-          recenter();
-          if (params.get('focus')) setTimeout(() => { const pin = view.current?.querySelector<HTMLElement>(`[data-pin="${params.get('focus')}"]`); if (pin) { camera.current?.zoomToElement(pin, 1.2, reduced ? 0 : 600); pin.focus({ preventScroll: true }); } }, 300);
+      <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }}
+        onPanningStart={userTookCamera} onWheelStart={userTookCamera} onPinchingStart={userTookCamera}
+        onInit={() => requestAnimationFrame(() => {
+          const t = fitTarget();
+          if (t && intro) {
+            // Wide, slightly low opening position; the push-in lands on the overview.
+            camera.current?.setTransform(t.x + BOARD.width * t.scale * 0.2, t.y + 120, t.scale * 0.6, 0);
+            setTimeout(() => { void flyTo(t, { duration: 3.2 }); }, 1200);
+          } else recenter(0);
+          const focus = params.get('focus');
+          if (focus) setTimeout(() => { flyToItem(focus, { scale: 1.2 }); view.current?.querySelector<HTMLElement>(`[data-pin="${focus}"]`)?.focus({ preventScroll: true }); }, 300);
         })} onTransform={(_, state) => {
         setScale(state.scale);
+        cancelAnimationFrame(camRaf.current);
+        camRaf.current = requestAnimationFrame(() => setCam({ x: state.positionX, y: state.positionY, scale: state.scale }));
         const el = view.current; if (!el || state.scale < 2.4) return;
         const cx = (el.clientWidth / 2 - state.positionX) / state.scale, cy = (el.clientHeight / 2 - state.positionY) / state.scale;
         if ([[0, 0], [BOARD.width, 0], [0, BOARD.height], [BOARD.width, BOARD.height]].some(([x, y]) => Math.hypot(cx - x, cy - y) < 300)) find('zoom');
       }}>
         <TransformComponent wrapperClass="archive-camera" contentClass="archive-board">
-          <div className="relative" style={{ width: BOARD.width, height: BOARD.height }}>
-            {[0, 1, 2].map(z => <div key={z} className="absolute inset-0 pointer-events-none" style={layerStyle(z)}>{DECOR.filter(d => d.z === z).map(d => <DecorObject key={d.id} d={d} />)}
+          <div className={`relative ${breathing ? 'archive-breathe' : ''}`} data-lod={lod} data-focus={focusId ?? undefined} style={{ width: BOARD.width, height: BOARD.height }}>
+            {focusId && <style>{`.archive-page [data-pin]:not([data-pin="${focusId}"]), .archive-page .archive-decor-layer { opacity: .5; filter: brightness(.55) saturate(.45); }`}</style>}
+            {[0, 1, 2].map(z => <div key={z} className="archive-decor-layer absolute inset-0 pointer-events-none" style={layerStyle(z)}>{DECOR.filter(d => d.z === z).map(d => <DecorObject key={d.id} d={d} />)}
               {z === STAIN.z && <button type="button" aria-label="Coffee ring stain" data-ripple={ripple || undefined} className="archive-egg archive-stain-egg absolute pointer-events-auto rounded-full" style={{ left: STAIN.x, top: STAIN.y, width: STAIN.w, height: STAIN.h }}
                 onClick={() => { setRipple(false); requestAnimationFrame(() => setRipple(true)); sound.play('paper'); haptic(); find('stain'); }}>
                 <span className="archive-ripple" /><span className="archive-ripple" style={{ animationDelay: '.18s' }} />
@@ -258,7 +269,7 @@ export default function Archive() {
               <p className="font-hand text-2xl leading-tight">psst. the best ideas hide under other ideas.</p>
             </div>
             {ITEMS.map(item => <PinnedItem key={item.id} item={item} popped={popped === item.id} onTack={() => tapPin(item.id)} onRepin={() => { setPopped(null); sound.play('pin'); haptic(); }} shaking={shake && item.id === 'hire'} fogDone={item.id === 'photo' ? fogDone : undefined} onFogDone={() => { if (!fogDone) { setFogDone(true); find('fog'); } }} pos={positions[item.id]} scale={scale} reducedMotion={reduced} onOpen={() => openItem(item)} onMove={(x, y) => setPositions(p => ({ ...p, [item.id]: { x, y } }))} onSound={sound.play} onNavigate={key => navigatePin(item.id, key)} />)}
-            <div className="absolute inset-0 pointer-events-none">{DECOR.filter(d => d.z === 3).map(d => <DecorObject key={d.id} d={d} />)}</div>
+            <div className="archive-decor-layer absolute inset-0 pointer-events-none">{DECOR.filter(d => d.z === 3).map(d => <DecorObject key={d.id} d={d} />)}</div>
             </div>
           </div>
         </TransformComponent>
@@ -278,6 +289,9 @@ export default function Archive() {
       {note.final && <Link to="/archive/lost-and-found" className="font-hand text-xl underline mt-2 inline-block">open the lost &amp; found →</Link>}
       <button type="button" aria-label="Dismiss note" className="absolute top-1 right-2 font-hand text-xl" onClick={() => setNote(null)}>×</button>
     </motion.div>}</AnimatePresence>
+    {!listView && <MiniMap positions={positions} cam={cam} view={viewSize} onJump={(bx, by) => { setFocusId(null); void flyTo(pointTarget(bx, by - 30 / cam.scale, Math.max(cam.scale, fitScale))); }} />}
+    {tour && <TourBar index={tour.index} playing={tour.playing} reduced={reduced} onPause={() => setTour(t => t && { ...t, playing: false })} onResume={() => setTour(t => t && { index: t.playing || t.index + 1 < TOUR.length ? t.index : 0, playing: true })} onExit={exitTour} onJump={i => setTour({ index: i, playing: true })} />}
+    {intro && <CameraIntro onDone={finishIntro} />}
     <AnimatePresence onExitComplete={() => opener.current?.focus({ preventScroll: true })}>{open && <DetailOverlay item={open} reducedMotion={reduced} onClose={close} onVisit={visit} />}</AnimatePresence>
   </main>;
 }
