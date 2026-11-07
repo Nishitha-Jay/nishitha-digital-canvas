@@ -233,7 +233,7 @@ export default function Archive() {
         camera.current.setTransform(s.positionX + (e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0), s.positionY + (e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0), s.scale, reduced ? 0 : 120);
       }} onPointerDownCapture={() => setTour(t => t && t.playing ? { ...t, playing: false } : t)} onPointerMove={e => setBeam({ x: `${e.clientX}px`, y: `${e.clientY}px` })}>
       <TransformWrapper ref={camera} minScale={0.24} maxScale={2.5} limitToBounds={false} centerZoomedOut={false} wheel={{ step: 0.08 }} panning={{ excluded: ['archive-pin', 'archive-egg'], velocityDisabled: true }} doubleClick={{ disabled: true }} pinch={{ step: 5 }}
-        onPanningStart={userTookCamera} onWheelStart={userTookCamera} onPinchingStart={userTookCamera}
+        onPanningStart={userTookCamera} onWheelStart={userTookCamera} onPinchStart={userTookCamera}
         onInit={() => requestAnimationFrame(() => {
           const t = fitTarget();
           if (t && intro) {
